@@ -13,6 +13,7 @@ static const struct station stations[] = {
 
 static const struct service service_L = {
     .name = "L",
+    .color = { .red = 0, .green = 0, .blue = 255 },
     .station_count = sizeof stations / sizeof stations[0],
     .stations = stations,
 };
