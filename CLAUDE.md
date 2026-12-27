@@ -33,8 +33,8 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 ## Display rules
 
 - The map is a stylized diagram with right angles, not true geography.
-- Each service has its own strand, in a shade of its official color family.
-  A, C, and E get three different blues.
+- Each service has its own strand. Services that share a main line in
+  Manhattan share its color, so A, C, and E are the same blue.
 - Services on the same route run side by side. A strand that skips a station
   stays in place and has no dot there.
 - A station lights up only while a train is stopped there. There are no fades
@@ -96,6 +96,6 @@ decoder with feeds cut short.
 ## Still open
 
 - Minimum terminal size, to be chosen once the full static map draws
-- Exact shade for each service
+- Exact shade for each color
 - Whether express variants such as 6X and shuttles get their own strands
 - How often to fetch the feeds
