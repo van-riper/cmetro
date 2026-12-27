@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include "map.h"
 
 static const struct station stations[] = {
@@ -13,7 +12,7 @@ static const struct station stations[] = {
 
 static const struct service service_L = {
     .name = "L",
-    .color = { .red = 0, .green = 0, .blue = 255 },
+    .color = { .red = 167, .green = 169, .blue = 172 },
     .station_count = sizeof stations / sizeof stations[0],
     .stations = stations,
 };
@@ -21,13 +20,4 @@ static const struct service service_L = {
 const struct service *get_service(void)
 {
     return &service_L;
-}
-
-void print_service(const struct service *service)
-{
-    printf("stations in service %s:\n", service->name);
-    for (size_t i = 0; i < service->station_count; i++) {
-        printf("- %s\n", service->stations[i].name);
-    }
-    printf("total count: %zu\n", service->station_count);
 }

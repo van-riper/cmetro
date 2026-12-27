@@ -23,6 +23,4 @@ struct service {
 
 const struct service *get_service(void);
 
-void print_service(const struct service *service);
-
 #endif
