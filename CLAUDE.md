@@ -1,0 +1,101 @@
+# cmetro
+
+An ambient NYC subway map for the terminal, written in C17. It is a
+screensaver first: minimal, calm, and not interactive beyond quitting.
+
+## Commands
+
+```sh
+make            # debug build with ASan and UBSan: build/debug/cmetro
+make test       # build and run every tests/test_*.c
+make release    # optimized build: build/release/cmetro
+make clean
+```
+
+CI adds `CFLAGS=-Werror`. Run `make clean` after changing `CFLAGS`, since Make
+does not track it.
+
+## Files
+
+| File | Job |
+|---|---|
+| `src/main.c` | Main loop and quitting |
+| `src/map.c` | Stations, strands, and rotation |
+| `src/draw.c` | Pixel grid and station lights |
+| `src/buffer.c` | Growable byte buffer |
+| `src/feed.c` | GTFS-realtime decoder |
+| `src/terminal.c` | Terminal setup, size, and cleanup |
+| `src/fetch.c` | Feed downloads with libcurl (not written yet) |
+| `src/nyc.c` | NYC layout tables (not written yet) |
+
+Keep code for one city out of the drawing code. Do not build a plugin system.
+
+## Display rules
+
+- The map is a stylized diagram with right angles, not true geography.
+- Each service has its own strand, in a shade of its official color family.
+  A, C, and E get three different blues.
+- Services on the same route run side by side. A strand that skips a station
+  stays in place and has no dot there.
+- A station lights up only while a train is stopped there. There are no fades
+  and no lights between stations.
+- Trains in both directions at one station share that service's light.
+- Tracks and empty stations are dim. Strands stay visible when the service is
+  not running.
+- A rerouted train lights the station on a strand that stops there, in the
+  train's own color.
+- The Staten Island Railway is left out.
+- The map has no text. The exceptions are the "too small" warning and a small
+  notice when a feed fails.
+- Do not use MTA logos or route bullets.
+
+### Orientation
+
+Store one upright layout. When `columns > 2 * rows`, turn it 90 degrees
+clockwise, so south is left, north is right, and Queens and Brooklyn sit below
+Manhattan. Cells are about twice as tall as they are wide, which is why the
+rule doubles the rows. Half-block characters give two square pixels per cell.
+
+## Technical decisions
+
+- Draw with ANSI escape codes. Do not add ncurses.
+- Decode the feed by hand. Do not add a protobuf library.
+- Use libcurl for downloads. It is the only planned dependency.
+- Run one loop with no threads.
+- Compile map data into the program as C tables.
+- Exit with a clear error if the feed fails at launch. If it fails later, dim
+  the map and show the notice.
+
+## Feed facts
+
+The feeds need no API key. The base URL is
+`https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs`. The bare
+URL covers 1 to 7 and S. The other suffixes are `-ace`, `-bdfm`, `-g`, `-jz`,
+`-nqrw`, and `-l`.
+
+A sample from 2026-12-26 showed:
+
+- Every vehicle had a `stop_id`. None had coordinates.
+- About half were marked `STOPPED_AT`.
+- Many had no `current_status`. The
+  [GTFS-realtime reference](https://gtfs.org/documentation/realtime/reference/)
+  gives the default, `IN_TRANSIT_TO`.
+- The 1 to 7 and S feed changed every 3 to 6 seconds.
+
+Treat feed bytes as untrusted. Check every length before reading, and test the
+decoder with feeds cut short.
+
+## Conventions
+
+- Keep lines to 80 characters.
+- Return errors to the caller. Do not hide them.
+- Say in the header who frees any memory a function returns, unless a
+  `_create` and `_destroy` pair makes it clear.
+- Code must pass `make test` with no warnings and no sanitizer reports.
+
+## Still open
+
+- Minimum terminal size, to be chosen once the full static map draws
+- Exact shade for each service
+- Whether express variants such as 6X and shuttles get their own strands
+- How often to fetch the feeds
