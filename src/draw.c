@@ -1,4 +1,5 @@
 #include "draw.h"
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -34,6 +35,15 @@ struct grid *grid_create(int width, int height)
         return NULL;
     }
     return grid;
+}
+
+void grid_set(struct grid *grid, int x, int y, struct color color)
+{
+    assert(x >= 0 && x < grid->width);
+    assert(y >= 0 && y < grid->height);
+
+    int index = x + (y * grid->width);
+    grid->pixels[index] = color;
 }
 
 void grid_destroy(struct grid *grid)

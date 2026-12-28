@@ -12,6 +12,8 @@ struct grid {
 
 struct grid *grid_create(int width, int height);
 
+void grid_set(struct grid *grid, int x, int y, struct color color);
+
 void grid_destroy(struct grid *grid);
 
 void draw_service(const struct service *service, const bool *lights);
