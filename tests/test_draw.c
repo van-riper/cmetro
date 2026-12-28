@@ -1,6 +1,7 @@
 #include "draw.h"
 
 #include <assert.h>
+#include <stdbool.h>
 #include <stddef.h>
 
 /* Makes any heap request over 64 MB return NULL instead of stopping. */
@@ -32,9 +33,39 @@ static void test_grid_without_room_is_null(void)
     }
 }
 
+static void test_grid_set_colors_one_pixel(void)
+{
+    const struct {
+        int x;
+        int y;
+        int index;
+    } cases[] = {
+        { 0, 0, 0 },
+        { 108, 0, 108 },
+        { 0, 1, 109 },
+        { 5, 3, 332 },
+        { 108, 29, 3269 },
+    };
+    const struct color color = { .red = 1, .green = 2, .blue = 3 };
+
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        struct grid *grid = grid_create(109, 30);
+        assert(grid != NULL);
+        grid_set(grid, cases[i].x, cases[i].y, color);
+        for (int j = 0; j < 109 * 30; j++) {
+            bool is_set = j == cases[i].index;
+            assert(grid->pixels[j].red == (is_set ? 1 : 0));
+            assert(grid->pixels[j].green == (is_set ? 2 : 0));
+            assert(grid->pixels[j].blue == (is_set ? 3 : 0));
+        }
+        grid_destroy(grid);
+    }
+}
+
 int main(void)
 {
     test_grid_starts_black();
+    test_grid_set_colors_one_pixel();
     test_grid_without_room_is_null();
     return 0;
 }
