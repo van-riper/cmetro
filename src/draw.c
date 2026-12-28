@@ -37,13 +37,41 @@ struct grid *grid_create(int width, int height)
     return grid;
 }
 
-void grid_set(struct grid *grid, int x, int y, struct color color)
+static int grid_index(const struct grid *grid, int x, int y)
 {
     assert(x >= 0 && x < grid->width);
     assert(y >= 0 && y < grid->height);
 
-    int index = x + (y * grid->width);
-    grid->pixels[index] = color;
+    return x + (y * grid->width);
+}
+
+void grid_set(struct grid *grid, int x, int y, struct color color)
+{
+    grid->pixels[grid_index(grid, x, y)] = color;
+}
+
+static void print_top_bottom_pixels(struct color top, struct color bottom)
+{
+    printf("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm▀\x1b[0m", top.red, top.green,
+        top.blue, bottom.red, bottom.green, bottom.blue);
+}
+
+void grid_print(const struct grid *grid)
+{
+    for (int y = 0; y < grid->height; y += 2) {
+        if (y > 0) {
+            printf("\n");
+        }
+
+        for (int x = 0; x < grid->width; x++) {
+            const struct color color_top = grid->pixels[grid_index(grid, x, y)];
+            const struct color color_bottom =
+                grid->pixels[grid_index(grid, x, y + 1)];
+
+            print_top_bottom_pixels(color_top, color_bottom);
+        }
+    }
+    fflush(stdout);
 }
 
 void grid_destroy(struct grid *grid)
