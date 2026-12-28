@@ -4,6 +4,16 @@
 #include <stdbool.h>
 #include "map.h"
 
+struct grid {
+    int width;
+    int height;
+    struct color *pixels;
+};
+
+struct grid *grid_create(int width, int height);
+
+void grid_destroy(struct grid *grid);
+
 void draw_service(const struct service *service, const bool *lights);
 
 #endif

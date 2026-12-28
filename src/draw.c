@@ -2,6 +2,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include "map.h"
 
 static struct color dim(struct color color)
@@ -17,6 +18,28 @@ static void print_line_part(const char *part, struct color color)
 {
     printf("\x1b[38;2;%d;%d;%dm%s\x1b[0m", color.red, color.green, color.blue,
         part);
+}
+
+struct grid *grid_create(int width, int height)
+{
+    struct grid *grid = malloc(sizeof *grid);
+    if (grid == NULL) {
+        return NULL;
+    }
+    grid->width = width;
+    grid->height = height;
+    grid->pixels = calloc(width * height, sizeof grid->pixels[0]);
+    if (grid->pixels == NULL) {
+        free(grid);
+        return NULL;
+    }
+    return grid;
+}
+
+void grid_destroy(struct grid *grid)
+{
+    free(grid->pixels);
+    free(grid);
 }
 
 void draw_service(const struct service *service, const bool *lights)
