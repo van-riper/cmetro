@@ -3,6 +3,9 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
 /* Makes any heap request over 64 MB return NULL instead of stopping. */
 const char *__asan_default_options(void)
@@ -62,10 +65,40 @@ static void test_grid_set_colors_one_pixel(void)
     }
 }
 
+static void test_grid_print_stacks_two_pixels(void)
+{
+    struct grid *grid = grid_create(1, 4);
+    assert(grid != NULL);
+    for (int y = 0; y < 4; y++) {
+        grid_set(grid, 0, y, (struct color){ .red = (uint8_t)(y + 1) });
+    }
+
+    FILE *file = tmpfile();
+    assert(file != NULL);
+    int original = dup(STDOUT_FILENO);
+    assert(original != -1);
+    assert(dup2(fileno(file), STDOUT_FILENO) != -1);
+    grid_print(grid);
+    assert(dup2(original, STDOUT_FILENO) != -1);
+    close(original);
+    grid_destroy(grid);
+
+    char output[256];
+    rewind(file);
+    size_t length = fread(output, 1, sizeof output - 1, file);
+    output[length] = '\0';
+    fclose(file);
+    assert(output[0] != '\n');
+    assert(strcmp(output,
+        "\x1b[38;2;1;0;0m\x1b[48;2;2;0;0m▀\x1b[0m\n"
+        "\x1b[38;2;3;0;0m\x1b[48;2;4;0;0m▀\x1b[0m") == 0);
+}
+
 int main(void)
 {
     test_grid_starts_black();
     test_grid_set_colors_one_pixel();
+    test_grid_print_stacks_two_pixels();
     test_grid_without_room_is_null();
     return 0;
 }
