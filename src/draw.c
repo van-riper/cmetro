@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include "map.h"
 
+static const struct color track_color = { .red = 48, .green = 48, .blue = 48 };
+
 static struct color dim(struct color color)
 {
     return (struct color){
@@ -84,7 +86,7 @@ void draw_service(struct grid *grid, const struct service *service,
         if (i > 0) {
             int prev_station_x = service->stations[i - 1].x;
             for (int j = prev_station_x + 1; j < station_x; j++) {
-                grid_set(grid, j, station_y, dim(service->color));
+                grid_set(grid, j, station_y, track_color);
             }
         }
 
