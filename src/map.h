@@ -1,6 +1,7 @@
 #ifndef CMETRO_MAP_H
 #define CMETRO_MAP_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -14,6 +15,7 @@ struct station {
     const char *name;
     int x;
     int y;
+    bool is_corner;
 };
 
 struct service {

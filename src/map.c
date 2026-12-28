@@ -8,6 +8,9 @@ static const struct station stations[] = {
     { .name = "1 Av", .x = 28, .y = 10 },
     { .name = "Bedford Av", .x = 34, .y = 10 },
     { .name = "Lorimer St", .x = 40, .y = 10 },
+    { .x = 46, .y = 10, .is_corner = true },
+    { .name = "Graham Av", .x = 46, .y = 16 },
+    { .name = "Grand St", .x = 46, .y = 22 },
 };
 
 static const struct service service_L = {

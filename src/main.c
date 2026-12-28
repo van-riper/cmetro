@@ -20,7 +20,7 @@ int main(void)
         return 1;
     }
 
-    bool lights[7] = { [1] = true, [3] = true, [6] = true };
+    bool lights[10] = { [1] = true, [3] = true, [6] = true, [8] = true };
     draw_service(grid, get_service(), lights);
 
     grid_print(grid);

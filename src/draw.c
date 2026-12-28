@@ -6,7 +6,7 @@
 #include <stdlib.h>
 #include "map.h"
 
-static const struct color track_color = { .red = 48, .green = 48, .blue = 48 };
+static const struct color track_color = { .red = 40, .green = 40, .blue = 40 };
 
 static struct color dim(struct color color)
 {
@@ -76,21 +76,51 @@ void grid_destroy(struct grid *grid)
     free(grid);
 }
 
+static int track_step(int from, int to)
+{
+    if (to > from) {
+        return 1;
+    }
+    if (to < from) {
+        return -1;
+    }
+    return 0;
+}
+
+static void draw_track(struct grid *grid, const struct station *from,
+    const struct station *to)
+{
+    assert(from->x == to->x || from->y == to->y);
+
+    int step_x = track_step(from->x, to->x);
+    int step_y = track_step(from->y, to->y);
+
+    int x = from->x + step_x;
+    int y = from->y + step_y;
+
+    while (x != to->x || y != to->y) {
+        grid_set(grid, x, y, track_color);
+        x += step_x;
+        y += step_y;
+    }
+}
+
 void draw_service(struct grid *grid, const struct service *service,
     const bool *lights)
 {
     for (size_t i = 0; i < service->station_count; i++) {
-        int station_x = service->stations[i].x;
-        int station_y = service->stations[i].y;
+        const struct station *station = &service->stations[i];
 
         if (i > 0) {
-            int prev_station_x = service->stations[i - 1].x;
-            for (int j = prev_station_x + 1; j < station_x; j++) {
-                grid_set(grid, j, station_y, track_color);
+            draw_track(grid, &service->stations[i - 1], station);
+
+            if (station->is_corner) {
+                grid_set(grid, station->x, station->y, track_color);
+                continue;
             }
         }
 
         struct color color = lights[i] ? service->color : dim(service->color);
-        grid_set(grid, station_x, station_y, color);
+        grid_set(grid, station->x, station->y, color);
     }
 }
