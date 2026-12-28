@@ -1,13 +1,13 @@
 #include "map.h"
 
 static const struct station stations[] = {
-    { .name = "8 Av" },
-    { .name = "6 Av" },
-    { .name = "Union Sq" },
-    { .name = "3 Av" },
-    { .name = "1 Av" },
-    { .name = "Bedford Av" },
-    { .name = "Lorimer St" },
+    { .name = "8 Av", .x = 4, .y = 10 },
+    { .name = "6 Av", .x = 10, .y = 10 },
+    { .name = "Union Sq", .x = 16, .y = 10 },
+    { .name = "3 Av", .x = 22, .y = 10 },
+    { .name = "1 Av", .x = 28, .y = 10 },
+    { .name = "Bedford Av", .x = 34, .y = 10 },
+    { .name = "Lorimer St", .x = 40, .y = 10 },
 };
 
 static const struct service service_L = {

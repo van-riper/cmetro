@@ -18,6 +18,7 @@ void grid_print(const struct grid *grid);
 
 void grid_destroy(struct grid *grid);
 
-void draw_service(const struct service *service, const bool *lights);
+void draw_service(struct grid *grid, const struct service *service,
+    const bool *lights);
 
 #endif

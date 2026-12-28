@@ -1,5 +1,6 @@
 #include <stdbool.h>
 #include <stdio.h>
+#include <unistd.h>
 #include "draw.h"
 #include "map.h"
 #include "terminal.h"
@@ -20,7 +21,10 @@ int main(void)
     }
 
     bool lights[7] = { [1] = true, [3] = true, [6] = true };
-    draw_service(get_service(), lights);
+    draw_service(grid, get_service(), lights);
+
+    grid_print(grid);
+    sleep(5);
 
     grid_destroy(grid);
     return 0;

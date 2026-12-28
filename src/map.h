@@ -12,6 +12,8 @@ struct color {
 
 struct station {
     const char *name;
+    int x;
+    int y;
 };
 
 struct service {

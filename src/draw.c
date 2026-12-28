@@ -15,12 +15,6 @@ static struct color dim(struct color color)
     };
 }
 
-static void print_line_part(const char *part, struct color color)
-{
-    printf("\x1b[38;2;%d;%d;%dm%s\x1b[0m", color.red, color.green, color.blue,
-        part);
-}
-
 struct grid *grid_create(int width, int height)
 {
     struct grid *grid = malloc(sizeof *grid);
@@ -80,14 +74,21 @@ void grid_destroy(struct grid *grid)
     free(grid);
 }
 
-void draw_service(const struct service *service, const bool *lights)
+void draw_service(struct grid *grid, const struct service *service,
+    const bool *lights)
 {
     for (size_t i = 0; i < service->station_count; i++) {
+        int station_x = service->stations[i].x;
+        int station_y = service->stations[i].y;
+
         if (i > 0) {
-            print_line_part("──", dim(service->color));
+            int prev_station_x = service->stations[i - 1].x;
+            for (int j = prev_station_x + 1; j < station_x; j++) {
+                grid_set(grid, j, station_y, dim(service->color));
+            }
         }
+
         struct color color = lights[i] ? service->color : dim(service->color);
-        print_line_part("■", color);
+        grid_set(grid, station_x, station_y, color);
     }
-    printf("\n");
 }
