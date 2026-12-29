@@ -8,7 +8,7 @@
 
 static const struct color track_color = { .red = 40, .green = 40, .blue = 40 };
 
-static struct color dim(struct color color)
+static struct color dim_color(struct color color)
 {
     return (struct color){
         .red = color.red / 2,
@@ -21,23 +21,28 @@ struct grid *grid_create(int width, int height)
 {
     struct grid *grid = malloc(sizeof *grid);
     if (grid == NULL) {
-        return NULL;
+        return NULL; // Return early if out of memory
     }
+
     grid->width = width;
     grid->height = height;
+
     grid->pixels = calloc(width * height, sizeof grid->pixels[0]);
     if (grid->pixels == NULL) {
         free(grid);
-        return NULL;
+        return NULL; // Ditto
     }
+
     return grid;
 }
 
 static int grid_index(const struct grid *grid, int x, int y)
 {
+    // (x, y) must be within the terminal's dimensions
     assert(x >= 0 && x < grid->width);
     assert(y >= 0 && y < grid->height);
 
+    // Each row is width pixels long, so skip y full rows, then x pixels
     return x + (y * grid->width);
 }
 
@@ -46,10 +51,13 @@ void grid_set(struct grid *grid, int x, int y, struct color color)
     grid->pixels[grid_index(grid, x, y)] = color;
 }
 
-static void print_top_bottom_pixels(struct color top, struct color bottom)
+static void print_pixel(struct color top, struct color bottom)
 {
-    printf("\x1b[38;2;%d;%d;%dm\x1b[48;2;%d;%d;%dm▀\x1b[0m", top.red, top.green,
-        top.blue, bottom.red, bottom.green, bottom.blue);
+    // Foreground color fills the top half of the cell,
+    // and background color fills the bottom half
+    printf("\x1b[38;2;%d;%d;%dm", top.red, top.green, top.blue);
+    printf("\x1b[48;2;%d;%d;%dm", bottom.red, bottom.green, bottom.blue);
+    printf("▀\x1b[0m");
 }
 
 void grid_print(const struct grid *grid)
@@ -60,11 +68,13 @@ void grid_print(const struct grid *grid)
         }
 
         for (int x = 0; x < grid->width; x++) {
-            const struct color color_top = grid->pixels[grid_index(grid, x, y)];
-            const struct color color_bottom =
-                grid->pixels[grid_index(grid, x, y + 1)];
+            int fg_index = grid_index(grid, x, y);
+            int bg_index = grid_index(grid, x, y + 1);
 
-            print_top_bottom_pixels(color_top, color_bottom);
+            const struct color color_top = grid->pixels[fg_index];
+            const struct color color_bottom = grid->pixels[bg_index];
+
+            print_pixel(color_top, color_bottom);
         }
     }
     fflush(stdout);
@@ -84,12 +94,13 @@ static int track_step(int from, int to)
     if (to < from) {
         return -1;
     }
-    return 0;
+    return 0; // if to == from, i.e. orthogonal on this axis
 }
 
 static void draw_track(struct grid *grid, const struct station *from,
     const struct station *to)
 {
+    // The source station must be orthogonal to the destination station
     assert(from->x == to->x || from->y == to->y);
 
     int step_x = track_step(from->x, to->x);
@@ -98,6 +109,8 @@ static void draw_track(struct grid *grid, const struct station *from,
     int x = from->x + step_x;
     int y = from->y + step_y;
 
+    // One step is 0, so this moves in a straight line. It stops before the
+    // destination, since draw_service colors that pixel
     while (x != to->x || y != to->y) {
         grid_set(grid, x, y, track_color);
         x += step_x;
@@ -112,7 +125,9 @@ void draw_service(struct grid *grid, const struct service *service,
         const struct station *station = &service->stations[i];
 
         if (i > 0) {
-            draw_track(grid, &service->stations[i - 1], station);
+            const struct station *prev_station = &service->stations[i - 1];
+
+            draw_track(grid, prev_station, station);
 
             if (station->is_corner) {
                 grid_set(grid, station->x, station->y, track_color);
@@ -120,7 +135,13 @@ void draw_service(struct grid *grid, const struct service *service,
             }
         }
 
-        struct color color = lights[i] ? service->color : dim(service->color);
+        struct color color;
+        if (lights[i]) {
+            color = service->color;
+        } else {
+            color = dim_color(service->color);
+        }
+
         grid_set(grid, station->x, station->y, color);
     }
 }
