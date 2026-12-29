@@ -25,7 +25,7 @@ struct service {
     const struct station *stations;
 };
 
-enum { SERVICE_COUNT = 4, MAX_STATIONS = 60 };
+enum { SERVICE_COUNT = 26, MAX_STATIONS = 60 };
 
 const struct service *get_services(void);
 
