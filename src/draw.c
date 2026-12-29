@@ -1,10 +1,12 @@
 #include "draw.h"
+
+#include "map.h"
+
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "map.h"
 
 static const struct color track_color = { .red = 40, .green = 40, .blue = 40 };
 

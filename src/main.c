@@ -1,9 +1,11 @@
+#include "draw.h"
+
+#include "map.h"
+#include "terminal.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <unistd.h>
-#include "draw.h"
-#include "map.h"
-#include "terminal.h"
 
 int main(void)
 {
