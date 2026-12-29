@@ -22,6 +22,8 @@ static void test_map_bounds_covers_every_service(void)
     assert(bounds.highest_x == 40);
     assert(bounds.lowest_y == 6);
     assert(bounds.highest_y == 30);
+    assert(bounds.needed_columns == 26);
+    assert(bounds.needed_rows == 13);
 }
 
 int main(void)
