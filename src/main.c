@@ -1,14 +1,49 @@
+#include "buffer.h"
 #include "draw.h"
-
 #include "map.h"
 #include "terminal.h"
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <string.h>
 #include <unistd.h>
 
-int main(void)
+static bool read_file(const char *path, struct buffer *buffer)
 {
+    FILE *file = fopen(path, "rb"); // "rb" means read bytes.
+    if (file == NULL) {
+        fprintf(stderr, "cmetro: %s: %s\n", path, strerror(errno));
+        return false;
+    }
+
+    uint8_t chunk[4096];
+    size_t count;
+    while ((count = fread(chunk, 1, sizeof chunk, file)) > 0) {
+        if (!buffer_append(buffer, chunk, count)) {
+            fprintf(stderr, "cmetro: out of memory\n");
+            fclose(file);
+            return false;
+        }
+    }
+
+    if (ferror(file)) {
+        fprintf(stderr, "cmetro: failed to read %s\n", path);
+        fclose(file);
+        return false;
+    }
+
+    fclose(file);
+    return true;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc != 2) {
+        fprintf(stderr, "usage: cmetro FILE\n");
+        return 1;
+    }
+
     int columns, rows;
     if (!terminal_size(&columns, &rows)) {
         fprintf(stderr, "cmetro: could not read the terminal size\n");
@@ -24,9 +59,17 @@ int main(void)
         return 1;
     }
 
+    struct buffer buffer = { 0 };
+    if (!read_file(argv[1], &buffer)) {
+        buffer_destroy(&buffer); // May partially be on the heap still
+        return 1;
+    }
+    fprintf(stderr, "buffer size: %zu\n", buffer.length);
+
     struct grid *grid = grid_create(columns, rows * 2);
     if (grid == NULL) {
         fprintf(stderr, "cmetro: out of memory\n");
+        buffer_destroy(&buffer);
         return 1;
     }
 
@@ -45,5 +88,6 @@ int main(void)
     sleep(5);
 
     grid_destroy(grid);
+    buffer_destroy(&buffer);
     return 0;
 }
