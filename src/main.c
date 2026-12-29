@@ -7,9 +7,8 @@
 
 int main(void)
 {
-    int rows;
-    int columns;
-    if (!terminal_size(&rows, &columns)) {
+    int columns, rows;
+    if (!terminal_size(&columns, &rows)) {
         fprintf(stderr, "cmetro: could not read the terminal size\n");
         return 1;
     }

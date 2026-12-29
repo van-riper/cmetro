@@ -5,7 +5,7 @@
 
 /* Both functions return false and set errno on failure. */
 bool terminal_open(void);
-bool terminal_size(int *rows, int *columns);
+bool terminal_size(int *columns, int *rows);
 
 /* Runs on normal exit too. Calling it twice is safe. */
 void terminal_close(void);

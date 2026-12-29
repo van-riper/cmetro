@@ -36,11 +36,10 @@ int main(void)
     assert(during.c_lflag & ISIG);
     assert_output_contains(controller, "\x1b[?1049h");
 
-    int rows;
-    int columns;
-    assert(terminal_size(&rows, &columns));
-    assert(rows == 40);
+    int columns, rows;
+    assert(terminal_size(&columns, &rows));
     assert(columns == 100);
+    assert(rows == 40);
 
     terminal_close();
     struct termios after;

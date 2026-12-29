@@ -35,14 +35,14 @@ bool terminal_open(void)
     return fflush(stdout) == 0;
 }
 
-bool terminal_size(int *rows, int *columns)
+bool terminal_size(int *columns, int *rows)
 {
     struct winsize size;
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) == -1) {
         return false;
     }
-    *rows = size.ws_row;
     *columns = size.ws_col;
+    *rows = size.ws_row;
     return true;
 }
 
