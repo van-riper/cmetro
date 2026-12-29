@@ -20,7 +20,7 @@ does not track it.
 | File | Job |
 |---|---|
 | `src/main.c` | Main loop and quitting |
-| `src/map.c` | Stations, strands, and rotation |
+| `src/map.h` | Types for stations and services |
 | `src/draw.c` | Pixel grid and station lights |
 | `src/buffer.c` | Growable byte buffer |
 | `src/feed.c` | GTFS-realtime decoder |
@@ -51,10 +51,9 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 
 ### Orientation
 
-Store one upright layout. When `columns > 2 * rows`, turn it 90 degrees
-clockwise, so south is left, north is right, and Queens and Brooklyn sit below
-Manhattan. Cells are about twice as tall as they are wide, which is why the
-rule doubles the rows. Half-block characters give two square pixels per cell.
+The map is landscape only. South is left, north is right, and Queens and
+Brooklyn sit below Manhattan. The tables store positions as they appear on
+screen. Half-block characters give two square pixels per cell.
 
 ## Technical decisions
 

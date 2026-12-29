@@ -10,7 +10,7 @@ when a train is there.
 
 - Draw each service as its own strand on a stylized map with right angles.
 - Light a station when a train on that service is stopped there.
-- Turn the map sideways in wide terminals, with south on the left.
+- Draw the map in landscape, with south on the left.
 - Show a warning when the terminal is too small.
 
 The Staten Island Railway is left out for now. Other cities may come later.
