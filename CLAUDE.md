@@ -20,7 +20,7 @@ does not track it.
 | File | Job |
 |---|---|
 | `src/main.c` | Main loop and quitting |
-| `src/map.h` | Types for stations and services |
+| `src/map.c` | Station and service types, and the map's size |
 | `src/draw.c` | Pixel grid and station lights |
 | `src/buffer.c` | Growable byte buffer |
 | `src/feed.c` | GTFS-realtime decoder |
@@ -56,6 +56,9 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 The map is landscape only. South is left, north is right, and Queens and
 Brooklyn sit below Manhattan. The tables store positions as they appear on
 screen. Half-block characters give two square pixels per cell.
+
+The minimum terminal size comes from the lowest and highest station positions.
+It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
 
 ## Technical decisions
 
@@ -96,6 +99,5 @@ decoder with feeds cut short.
 
 ## Still open
 
-- Minimum terminal size, to be chosen once the full static map draws
 - Exact shade for each color
 - How often to fetch the feeds
