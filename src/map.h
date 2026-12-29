@@ -29,4 +29,15 @@ enum { SERVICE_COUNT = 26, MAX_STATIONS = 60 };
 
 const struct service *get_services(void);
 
+struct bounds {
+    int lowest_x;
+    int lowest_y;
+    int highest_x;
+    int highest_y;
+    int needed_columns;
+    int needed_rows;
+};
+
+struct bounds map_bounds(const struct service *services, int count);
+
 #endif
