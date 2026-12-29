@@ -37,6 +37,8 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
   Manhattan share its color, so A, C, and E are the same blue.
 - Services on the same route run side by side. A strand that skips a station
   stays in place and has no dot there.
+- Express variants such as the 6X share a strand with their service. Each
+  shuttle gets its own.
 - A station lights up only while a train is stopped there. There are no fades
   and no lights between stations.
 - Trains in both directions at one station share that service's light.
@@ -96,5 +98,4 @@ decoder with feeds cut short.
 
 - Minimum terminal size, to be chosen once the full static map draws
 - Exact shade for each color
-- Whether express variants such as 6X and shuttles get their own strands
 - How often to fetch the feeds
