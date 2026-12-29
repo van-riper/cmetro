@@ -26,6 +26,8 @@ struct grid *grid_create(int width, int height)
 
     grid->width = width;
     grid->height = height;
+    grid->shift_x = 0;
+    grid->shift_y = 0;
 
     grid->pixels = calloc(width * height, sizeof grid->pixels[0]);
     if (grid->pixels == NULL) {
@@ -34,6 +36,14 @@ struct grid *grid_create(int width, int height)
     }
 
     return grid;
+}
+
+void grid_shift(struct grid *grid, const struct bounds *bounds)
+{
+    int margin_x = (grid->width - bounds->needed_columns) / 2;
+    int margin_y = (grid->height - (bounds->needed_rows * 2)) / 2;
+    grid->shift_x = margin_x - bounds->lowest_x;
+    grid->shift_y = margin_y - bounds->lowest_y;
 }
 
 static int grid_index(const struct grid *grid, int x, int y)
@@ -48,7 +58,8 @@ static int grid_index(const struct grid *grid, int x, int y)
 
 void grid_set(struct grid *grid, int x, int y, struct color color)
 {
-    grid->pixels[grid_index(grid, x, y)] = color;
+    int index = grid_index(grid, x + grid->shift_x, y + grid->shift_y);
+    grid->pixels[index] = color;
 }
 
 static void print_pixel(struct color top, struct color bottom)

@@ -7,10 +7,14 @@
 struct grid {
     int width;
     int height;
+    int shift_x;
+    int shift_y;
     struct color *pixels;
 };
 
 struct grid *grid_create(int width, int height);
+
+void grid_shift(struct grid *grid, const struct bounds *bounds);
 
 void grid_set(struct grid *grid, int x, int y, struct color color);
 

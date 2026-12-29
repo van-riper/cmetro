@@ -29,6 +29,8 @@ int main(void)
         return 1;
     }
 
+    grid_shift(grid, &bounds);
+
     bool lights[SERVICE_COUNT][MAX_STATIONS] = {
         [0] = { [1] = true, [3] = true, [6] = true, [8] = true },
         [1] = { [0] = true, [2] = true },
