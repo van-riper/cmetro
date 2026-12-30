@@ -5,7 +5,6 @@
 #include "terminal.h"
 
 #include <errno.h>
-#include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -66,7 +65,6 @@ int main(int argc, char *argv[])
         buffer_destroy(&buffer); // May still partially be on the heap
         return 1;
     }
-    fprintf(stderr, "buffer size: %zu\n", buffer.length);
 
     struct reader reader = {
         .bytes = buffer.address,
@@ -74,7 +72,7 @@ int main(int argc, char *argv[])
         .position = 0,
     };
     struct feed_field feed_field;
-    int entities = 0;
+    struct train train;
 
     while (reader.position < reader.length) {
         if (!read_field(&reader, &feed_field)) {
@@ -83,10 +81,16 @@ int main(int argc, char *argv[])
             return 1;
         }
         if (feed_field.field_number == 2) {
-            entities++;
+            if (!read_train(&feed_field.contents, &train)) {
+                fprintf(stderr, "cmetro: unable to read transit feed\n");
+                buffer_destroy(&buffer);
+                return 1;
+            }
+            if (train.is_stopped) {
+                fprintf(stderr, "%s %s\n", train.route, train.stop);
+            }
         }
     }
-    fprintf(stderr, "entities: %d\n", entities);
 
     struct grid *grid = grid_create(columns, rows * 2);
     if (grid == NULL) {
