@@ -10,9 +10,20 @@
 #define GRAY { .red = 124, .green = 133, .blue = 140 }
 #define YELLOW { .red = 246, .green = 188, .blue = 38 }
 
-#define SERVICE(service_name, service_color, table) \
+enum {
+    FEED_1234567S,
+    FEED_ACE,
+    FEED_BDFM,
+    FEED_G,
+    FEED_JZ,
+    FEED_NQRW,
+    FEED_L,
+};
+
+#define SERVICE(service_name, service_feed, service_color, table) \
     { \
         .name = service_name, \
+        .feed = service_feed, \
         .color = service_color, \
         .station_count = sizeof table / sizeof table[0], \
         .stations = table, \
@@ -909,32 +920,32 @@ static const struct station stations_H[] = {
 };
 
 static const struct service services[SERVICE_COUNT] = {
-    SERVICE("1", RED, stations_1),
-    SERVICE("2", RED, stations_2),
-    SERVICE("3", RED, stations_3),
-    SERVICE("4", GREEN, stations_4),
-    SERVICE("5", GREEN, stations_5),
-    SERVICE("6", GREEN, stations_6),
-    SERVICE("7", PURPLE, stations_7),
-    SERVICE("A", BLUE, stations_A),
-    SERVICE("A", BLUE, stations_A_Lefferts),
-    SERVICE("C", BLUE, stations_C),
-    SERVICE("E", BLUE, stations_E),
-    SERVICE("B", ORANGE, stations_B),
-    SERVICE("D", ORANGE, stations_D),
-    SERVICE("F", ORANGE, stations_F),
-    SERVICE("M", ORANGE, stations_M),
-    SERVICE("G", LIME, stations_G),
-    SERVICE("J", BROWN, stations_J),
-    SERVICE("Z", BROWN, stations_Z),
-    SERVICE("L", GRAY, stations_L),
-    SERVICE("N", YELLOW, stations_N),
-    SERVICE("Q", YELLOW, stations_Q),
-    SERVICE("R", YELLOW, stations_R),
-    SERVICE("W", YELLOW, stations_W),
-    SERVICE("GS", GRAY, stations_GS),
-    SERVICE("FS", GRAY, stations_FS),
-    SERVICE("H", GRAY, stations_H),
+    SERVICE("1", FEED_1234567S, RED, stations_1),
+    SERVICE("2", FEED_1234567S, RED, stations_2),
+    SERVICE("3", FEED_1234567S, RED, stations_3),
+    SERVICE("4", FEED_1234567S, GREEN, stations_4),
+    SERVICE("5", FEED_1234567S, GREEN, stations_5),
+    SERVICE("6", FEED_1234567S, GREEN, stations_6),
+    SERVICE("7", FEED_1234567S, PURPLE, stations_7),
+    SERVICE("A", FEED_ACE, BLUE, stations_A),
+    SERVICE("A", FEED_ACE, BLUE, stations_A_Lefferts),
+    SERVICE("C", FEED_ACE, BLUE, stations_C),
+    SERVICE("E", FEED_ACE, BLUE, stations_E),
+    SERVICE("B", FEED_BDFM, ORANGE, stations_B),
+    SERVICE("D", FEED_BDFM, ORANGE, stations_D),
+    SERVICE("F", FEED_BDFM, ORANGE, stations_F),
+    SERVICE("M", FEED_BDFM, ORANGE, stations_M),
+    SERVICE("G", FEED_G, LIME, stations_G),
+    SERVICE("J", FEED_JZ, BROWN, stations_J),
+    SERVICE("Z", FEED_JZ, BROWN, stations_Z),
+    SERVICE("L", FEED_L, GRAY, stations_L),
+    SERVICE("N", FEED_NQRW, YELLOW, stations_N),
+    SERVICE("Q", FEED_NQRW, YELLOW, stations_Q),
+    SERVICE("R", FEED_NQRW, YELLOW, stations_R),
+    SERVICE("W", FEED_NQRW, YELLOW, stations_W),
+    SERVICE("GS", FEED_1234567S, GRAY, stations_GS),
+    SERVICE("FS", FEED_BDFM, GRAY, stations_FS),
+    SERVICE("H", FEED_ACE, GRAY, stations_H),
 };
 
 const struct service *get_services(void)
@@ -946,13 +957,13 @@ const struct service *get_services(void)
     "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs" suffix
 
 static const char *const feed_urls[] = {
-    FEED_URL(""),
-    FEED_URL("-ace"),
-    FEED_URL("-bdfm"),
-    FEED_URL("-g"),
-    FEED_URL("-jz"),
-    FEED_URL("-nqrw"),
-    FEED_URL("-l"),
+    [FEED_1234567S] = FEED_URL(""),
+    [FEED_ACE] = FEED_URL("-ace"),
+    [FEED_BDFM] = FEED_URL("-bdfm"),
+    [FEED_G] = FEED_URL("-g"),
+    [FEED_JZ] = FEED_URL("-jz"),
+    [FEED_NQRW] = FEED_URL("-nqrw"),
+    [FEED_L] = FEED_URL("-l"),
 };
 
 const char *const *get_feed_urls(void)

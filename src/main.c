@@ -13,7 +13,7 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { REFRESH_RATE_SECONDS = 10 };
+enum { SECONDS_BETWEEN_FEEDS = 1 };
 enum { ERROR_SIZE = 512 };
 enum { FEED_ENTITY = 2 };
 
@@ -109,17 +109,29 @@ static bool light_url(bool lights[][MAX_STATIONS],
     return true;
 }
 
-static bool light_all_feeds(bool lights[][MAX_STATIONS],
-    const struct service *services, char *error)
+// Replaces the lights of one feed's services and leaves the rest alone.
+// ERROR is empty afterwards unless the feed failed
+static bool update_feed(bool lights[][MAX_STATIONS],
+    const struct service *services, int feed, char *error)
 {
-    bool is_live = true;
-    const char *const *urls = get_feed_urls();
-    for (int i = 0; i < FEED_COUNT; i++) {
-        if (!light_url(lights, services, urls[i], error)) {
-            is_live = false;
+    for (int i = 0; i < SERVICE_COUNT; i++) {
+        if (services[i].feed == feed) {
+            memset(lights[i], 0, sizeof lights[i]);
         }
     }
-    return is_live;
+    error[0] = '\0';
+    return light_url(lights, services, get_feed_urls()[feed], error);
+}
+
+// Returns NULL if every feed works
+static const char *find_error(char errors[][ERROR_SIZE])
+{
+    for (int i = 0; i < FEED_COUNT; i++) {
+        if (errors[i][0] != '\0') {
+            return errors[i];
+        }
+    }
+    return NULL;
 }
 
 static bool is_too_small(const struct bounds *bounds, int columns, int rows)
@@ -168,12 +180,15 @@ int main(int argc, char **argv)
     fetch_cancel_when(&should_quit);
 
     bool lights[SERVICE_COUNT][MAX_STATIONS] = { 0 };
-    char error[ERROR_SIZE];
+    char errors[FEED_COUNT][ERROR_SIZE] = { 0 };
 
-    if (!light_all_feeds(lights, services, error)) {
-        fprintf(stderr, "cmetro: %s\n", error);
-        fetch_close();
-        return 1;
+    // Load every feed first, so the map starts full
+    for (int i = 0; i < FEED_COUNT; i++) {
+        if (!update_feed(lights, services, i, errors[i])) {
+            fprintf(stderr, "cmetro: %s\n", errors[i]);
+            fetch_close();
+            return 1;
+        }
     }
 
     struct grid *grid = grid_create(columns, rows * 2);
@@ -203,10 +218,8 @@ int main(int argc, char **argv)
     }
 
     int new_columns, new_rows;
-    int seconds = 0;
-    bool should_draw = true;
+    int next_feed = 0;
     bool has_room = true;
-    bool is_live = true;
 
     // Main loop
     while (!should_quit) {
@@ -216,7 +229,6 @@ int main(int argc, char **argv)
             && (new_columns != columns || new_rows != rows)) {
             columns = new_columns;
             rows = new_rows;
-            should_draw = true;
             if (!is_too_small(&bounds, columns, rows)) {
                 has_room = grid_resize(grid, columns, rows * 2);
                 if (!has_room) {
@@ -227,29 +239,23 @@ int main(int argc, char **argv)
         }
 
         // Draw the map and handle feed errors unless the terminal is too small
-        if (should_draw) {
-            if (is_too_small(&bounds, columns, rows)) {
-                terminal_clear();
-                terminal_notice("the terminal is too small");
-            } else {
-                draw_map(grid, services, lights, theme);
-                if (!is_live) {
-                    terminal_notice(error);
-                }
+        if (is_too_small(&bounds, columns, rows)) {
+            terminal_clear();
+            terminal_notice("the terminal is too small");
+        } else {
+            draw_map(grid, services, lights, theme);
+            const char *error = find_error(errors);
+            if (error != NULL) {
+                terminal_notice(error);
             }
-            should_draw = false;
         }
 
-        sleep(1);
-        seconds++;
+        // Ctrl+C ends the pause early
+        sleep(SECONDS_BETWEEN_FEEDS);
 
-        // Reset and redraw train lights after REFRESH_RATE_SECONDS has elapsed
-        if (seconds >= REFRESH_RATE_SECONDS) {
-            memset(lights, 0, sizeof lights);
-            is_live = light_all_feeds(lights, services, error);
-            should_draw = true;
-            seconds = 0;
-        }
+        // Update one feed at a time, so the map changes in small steps
+        update_feed(lights, services, next_feed, errors[next_feed]);
+        next_feed = (next_feed + 1) % FEED_COUNT;
     }
 
     terminal_close();

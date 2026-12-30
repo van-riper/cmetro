@@ -68,8 +68,9 @@ It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
 - Draw with ANSI escape codes. Do not add ncurses.
 - Decode the feed by hand. Do not add a protobuf library.
 - Use libcurl for downloads. It is the only planned dependency.
-- Fetch all seven feeds every 10 seconds, one after another. A round takes
-  about half a second. Most feeds change every 10 to 15 seconds.
+- Fetch one feed every second, in turn, so the map changes in small steps. A
+  full round of seven takes about 8 seconds, and most feeds change every 10 to
+  15 seconds. At launch, fetch all seven before drawing.
 - Run one loop with no threads.
 - Quit with Ctrl+C only. Other keys do nothing.
 - Pick the theme once, at startup. `--theme light` or `--theme dark` decides.
@@ -77,7 +78,8 @@ It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
   doesn't say.
 - Compile map data into the program as C tables.
 - Exit with a clear error if a feed fails at launch. If one fails later, only
-  its trains go dark, and the notice gives the reason. Try again every round.
+  its trains go dark, and the notice gives the reason. Try that
+  feed again on its next turn.
 
 ## Feed facts
 

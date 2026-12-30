@@ -20,6 +20,7 @@ struct station {
 
 struct service {
     const char *name;
+    int feed; // Index in get_feed_urls
     struct color color;
     size_t station_count;
     const struct station *stations;
