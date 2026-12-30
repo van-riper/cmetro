@@ -226,6 +226,7 @@ int main(void)
 
     if (!has_room) {
         fprintf(stderr, "cmetro: out of memory\n");
+        return 1;
     }
 
     return 0;
