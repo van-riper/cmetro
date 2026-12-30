@@ -101,6 +101,21 @@ static bool light_all_feeds(bool lights[][MAX_STATIONS],
     return is_live;
 }
 
+static bool is_too_small(const struct bounds *bounds, int columns, int rows)
+{
+    return bounds->needed_columns > columns || bounds->needed_rows > rows;
+}
+
+static void draw_map(struct grid *grid, const struct service *services,
+    bool lights[][MAX_STATIONS])
+{
+    for (int i = 0; i < SERVICE_COUNT; i++) {
+        draw_service(grid, &services[i], lights[i]);
+    }
+    terminal_home();
+    grid_print(grid);
+}
+
 int main(void)
 {
     int columns, rows;
@@ -112,7 +127,7 @@ int main(void)
     const struct service *services = get_services();
 
     struct bounds bounds = map_bounds(services, SERVICE_COUNT);
-    if (bounds.needed_columns > columns || bounds.needed_rows > rows) {
+    if (is_too_small(&bounds, columns, rows)) {
         fprintf(stderr, "cmetro: the terminal must be at least %dx%d\n",
             bounds.needed_columns, bounds.needed_rows);
         return 1;
@@ -155,24 +170,63 @@ int main(void)
         return 1;
     }
 
-    // Main loop
+    int new_columns, new_rows;
+    int seconds = 0;
+    bool should_draw = true;
+    bool has_room = true;
     bool is_live = true;
-    do {
-        for (int i = 0; i < SERVICE_COUNT; i++) {
-            draw_service(grid, &services[i], lights[i]);
+
+    // Main loop
+    while (!should_quit) {
+
+        // Make sure terminal size hasn't changed, resize otherwise
+        if (terminal_size(&new_columns, &new_rows)
+            && (new_columns != columns || new_rows != rows)) {
+            columns = new_columns;
+            rows = new_rows;
+            should_draw = true;
+            if (!is_too_small(&bounds, columns, rows)) {
+                has_room = grid_resize(grid, columns, rows * 2);
+                if (!has_room) {
+                    break;
+                }
+                grid_shift(grid, &bounds);
+            }
         }
-        terminal_home();
-        grid_print(grid);
-        if (!is_live) {
-            terminal_notice(error);
+
+        // Draw the map and handle feed errors unless the terminal is too small
+        if (should_draw) {
+            if (is_too_small(&bounds, columns, rows)) {
+                terminal_clear();
+                terminal_notice("the terminal is too small");
+            } else {
+                draw_map(grid, services, lights);
+                if (!is_live) {
+                    terminal_notice(error);
+                }
+            }
+            should_draw = false;
         }
-        sleep(REFRESH_RATE_SECONDS);
-        memset(lights, 0, sizeof lights);
-        is_live = light_all_feeds(lights, services, error);
-    } while (!should_quit);
+
+        sleep(1);
+        seconds++;
+
+        // Reset and redraw train lights after REFRESH_RATE_SECONDS has elapsed
+        if (seconds >= REFRESH_RATE_SECONDS) {
+            memset(lights, 0, sizeof lights);
+            is_live = light_all_feeds(lights, services, error);
+            should_draw = true;
+            seconds = 0;
+        }
+    }
 
     terminal_close();
     grid_destroy(grid);
     fetch_close();
+
+    if (!has_room) {
+        fprintf(stderr, "cmetro: out of memory\n");
+    }
+
     return 0;
 }
