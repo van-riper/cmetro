@@ -17,7 +17,7 @@ The Staten Island Railway is left out for now. Other cities may come later.
 
 ## Build
 
-You need Clang with its sanitizer libraries, and Make.
+You need Clang with its sanitizer libraries, Make, and libcurl.
 
 ```sh
 make            # debug build with memory checks

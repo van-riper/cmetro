@@ -6,6 +6,7 @@ project_flags = -std=c17 -D_POSIX_C_SOURCE=200809L -Isrc -MMD -MP \
 debug_flags = -g -O0 -fno-omit-frame-pointer \
 	-fsanitize=address,undefined -fno-sanitize-recover=all
 release_flags = -O2
+libraries = -lcurl
 
 sources = $(wildcard src/*.c)
 debug_objects = $(sources:src/%.c=build/debug/%.o)
@@ -26,14 +27,14 @@ clean:
 	rm -rf build
 
 build/debug/cmetro: $(debug_objects)
-	$(CC) $(debug_flags) $(CFLAGS) $^ -o $@
+	$(CC) $(debug_flags) $(CFLAGS) $^ $(libraries) -o $@
 
 build/release/cmetro: $(release_objects)
-	$(CC) $(release_flags) $(CFLAGS) $^ -o $@
+	$(CC) $(release_flags) $(CFLAGS) $^ $(libraries) -o $@
 
 build/debug/test_%: tests/test_%.c $(library_objects) | build/debug
 	$(CC) $(project_flags) $(debug_flags) $(CFLAGS) \
-		$< $(library_objects) -o $@
+		$< $(library_objects) $(libraries) -o $@
 
 build/debug/%.o: src/%.c | build/debug
 	$(CC) $(project_flags) $(debug_flags) $(CFLAGS) -c $< -o $@

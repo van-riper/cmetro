@@ -25,8 +25,8 @@ does not track it.
 | `src/buffer.c` | Growable byte buffer |
 | `src/feed.c` | GTFS-realtime decoder |
 | `src/terminal.c` | Terminal setup, size, and cleanup |
-| `src/fetch.c` | Feed downloads with libcurl (not written yet) |
-| `src/nyc.c` | NYC layout tables |
+| `src/fetch.c` | Feed downloads with libcurl |
+| `src/nyc.c` | NYC layout tables and feed URLs |
 
 Keep code for one city out of the drawing code. Do not build a plugin system.
 
