@@ -13,4 +13,15 @@ struct reader {
 
 bool read_varint(struct reader *reader, uint64_t *value);
 
+/**
+ * feed_field must only set either VALUE or CONTENTS, never both.
+ */
+struct feed_field {
+    uint64_t field_number;
+    uint64_t value;
+    struct reader contents;
+};
+
+bool read_field(struct reader *reader, struct feed_field *feed_field);
+
 #endif
