@@ -1,6 +1,5 @@
 #include "terminal.h"
 
-#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
@@ -47,17 +46,6 @@ bool terminal_size(int *columns, int *rows)
     *columns = size.ws_col;
     *rows = size.ws_row;
     return true;
-}
-
-char terminal_key(int milliseconds)
-{
-    struct pollfd input = { .fd = STDIN_FILENO, .events = POLLIN };
-    char key;
-    if (poll(&input, 1, milliseconds) > 0
-        && read(STDIN_FILENO, &key, 1) == 1) {
-        return key;
-    }
-    return 0;
 }
 
 void terminal_close(void)
