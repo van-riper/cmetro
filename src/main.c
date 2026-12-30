@@ -13,7 +13,7 @@
 #include <unistd.h>
 
 enum { REFRESH_RATE_SECONDS = 10 };
-
+enum { ERROR_SIZE = 512 };
 enum { FEED_ENTITY = 2 };
 
 static volatile sig_atomic_t should_quit;
@@ -42,7 +42,7 @@ static void light_train(bool lights[][MAX_STATIONS],
 
 static bool light_feed(bool lights[][MAX_STATIONS],
     const struct service *services, const struct buffer *buffer,
-    const char *url)
+    const char *url, char *error)
 {
     struct reader reader = {
         .bytes = buffer->address,
@@ -53,12 +53,12 @@ static bool light_feed(bool lights[][MAX_STATIONS],
     struct train train;
     while (reader.position < reader.length) {
         if (!read_field(&reader, &feed_field)) {
-            fprintf(stderr, "cmetro: %s: the feed was cut short\n", url);
+            snprintf(error, ERROR_SIZE, "%s: the feed was cut short", url);
             return false;
         }
         if (feed_field.field_number == FEED_ENTITY) {
             if (!read_train(&feed_field.contents, &train)) {
-                fprintf(stderr, "cmetro: %s: could not read a train\n", url);
+                snprintf(error, ERROR_SIZE, "%s: could not read a train", url);
                 return false;
             }
             if (train.is_stopped) {
@@ -70,16 +70,16 @@ static bool light_feed(bool lights[][MAX_STATIONS],
 }
 
 static bool light_url(bool lights[][MAX_STATIONS],
-    const struct service *services, const char *url)
+    const struct service *services, const char *url, char *error)
 {
     struct buffer buffer = { 0 };
     if (!fetch(url, &buffer)) {
-        fprintf(stderr, "cmetro: %s: %s\n", url, fetch_error());
+        snprintf(error, ERROR_SIZE, "%s: %s", url, fetch_error());
         buffer_destroy(&buffer); // May still partially be on the heap
         return false;
     }
 
-    if (!light_feed(lights, services, &buffer, url)) {
+    if (!light_feed(lights, services, &buffer, url, error)) {
         buffer_destroy(&buffer);
         return false;
     }
@@ -89,15 +89,16 @@ static bool light_url(bool lights[][MAX_STATIONS],
 }
 
 static bool light_all_feeds(bool lights[][MAX_STATIONS],
-    const struct service *services)
+    const struct service *services, char *error)
 {
+    bool is_live = true;
     const char *const *urls = get_feed_urls();
     for (int i = 0; i < FEED_COUNT; i++) {
-        if (!light_url(lights, services, urls[i])) {
-            return false;
+        if (!light_url(lights, services, urls[i], error)) {
+            is_live = false;
         }
     }
-    return true;
+    return is_live;
 }
 
 int main(void)
@@ -121,10 +122,13 @@ int main(void)
         fprintf(stderr, "cmetro: could not set up downloads\n");
         return 1;
     }
+    fetch_cancel_when(&should_quit);
 
     bool lights[SERVICE_COUNT][MAX_STATIONS] = { 0 };
+    char error[ERROR_SIZE];
 
-    if (!light_all_feeds(lights, services)) {
+    if (!light_all_feeds(lights, services, error)) {
+        fprintf(stderr, "cmetro: %s\n", error);
         fetch_close();
         return 1;
     }
@@ -152,15 +156,20 @@ int main(void)
     }
 
     // Main loop
+    bool is_live = true;
     do {
         for (int i = 0; i < SERVICE_COUNT; i++) {
             draw_service(grid, &services[i], lights[i]);
         }
         terminal_home();
         grid_print(grid);
+        if (!is_live) {
+            terminal_notice(error);
+        }
         sleep(REFRESH_RATE_SECONDS);
         memset(lights, 0, sizeof lights);
-    } while (!should_quit && light_all_feeds(lights, services));
+        is_live = light_all_feeds(lights, services, error);
+    } while (!should_quit);
 
     terminal_close();
     grid_destroy(grid);
