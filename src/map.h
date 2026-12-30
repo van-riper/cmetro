@@ -40,4 +40,8 @@ struct bounds {
 
 struct bounds map_bounds(const struct service *services, int count);
 
+bool service_runs_route(const struct service *service, const char *route);
+
+int find_station(const struct service *service, const char *stop);
+
 #endif

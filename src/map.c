@@ -1,5 +1,7 @@
 #include "map.h"
 
+#include <string.h>
+
 struct bounds map_bounds(const struct service *services, int count)
 {
     struct bounds bounds = {
@@ -33,4 +35,31 @@ struct bounds map_bounds(const struct service *services, int count)
     bounds.needed_columns = count_x;
     bounds.needed_rows = (count_y + 1) / 2; // Round up before integer division
     return bounds;
+}
+
+static bool starts_with(const char *text, const char *start)
+{
+    return strncmp(text, start, strlen(start)) == 0;
+}
+
+bool service_runs_route(const struct service *service, const char *route)
+{
+    if (strcmp(service->name, route) == 0) {
+        return true;
+    }
+    const char *rest = route + strlen(service->name);
+    return starts_with(route, service->name) && strcmp(rest, "X") == 0;
+}
+
+int find_station(const struct service *service, const char *stop)
+{
+    for (size_t i = 0; i < service->station_count; i++) {
+        if (service->stations[i].is_corner) {
+            continue;
+        }
+        if (starts_with(stop, service->stations[i].id)) {
+            return i;
+        }
+    }
+    return -1;
 }
