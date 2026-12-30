@@ -4,6 +4,7 @@
 #include "fetch.h"
 #include "map.h"
 #include "terminal.h"
+#include "theme.h"
 
 #include <errno.h>
 #include <signal.h>
@@ -23,6 +24,26 @@ static void handle_quit(int signal_number)
 {
     (void)signal_number;
     should_quit = 1;
+}
+
+// Leaves THEME alone if there are no arguments
+static bool read_arguments(int argc, char **argv, const struct theme **theme)
+{
+    if (argc == 1) {
+        return true;
+    }
+    if (argc != 3 || strcmp(argv[1], "--theme") != 0) {
+        return false;
+    }
+    if (strcmp(argv[2], "light") == 0) {
+        *theme = &light_theme;
+        return true;
+    }
+    if (strcmp(argv[2], "dark") == 0) {
+        *theme = &dark_theme;
+        return true;
+    }
+    return false;
 }
 
 static void light_train(bool lights[][MAX_STATIONS],
@@ -107,17 +128,24 @@ static bool is_too_small(const struct bounds *bounds, int columns, int rows)
 }
 
 static void draw_map(struct grid *grid, const struct service *services,
-    bool lights[][MAX_STATIONS])
+    bool lights[][MAX_STATIONS], const struct theme *theme)
 {
+    grid_fill(grid, theme->background);
     for (int i = 0; i < SERVICE_COUNT; i++) {
-        draw_service(grid, &services[i], lights[i]);
+        draw_service(grid, &services[i], lights[i], theme);
     }
     terminal_home();
     grid_print(grid);
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    const struct theme *theme = NULL;
+    if (!read_arguments(argc, argv, &theme)) {
+        fprintf(stderr, "usage: cmetro [--theme light|dark]\n");
+        return 1;
+    }
+
     int columns, rows;
     if (!terminal_size(&columns, &rows)) {
         fprintf(stderr, "cmetro: could not read the terminal size\n");
@@ -170,6 +198,10 @@ int main(void)
         return 1;
     }
 
+    if (theme == NULL) {
+        theme = terminal_is_light() ? &light_theme : &dark_theme;
+    }
+
     int new_columns, new_rows;
     int seconds = 0;
     bool should_draw = true;
@@ -200,7 +232,7 @@ int main(void)
                 terminal_clear();
                 terminal_notice("the terminal is too small");
             } else {
-                draw_map(grid, services, lights);
+                draw_map(grid, services, lights, theme);
                 if (!is_live) {
                     terminal_notice(error);
                 }

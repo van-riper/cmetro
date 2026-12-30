@@ -5,17 +5,22 @@
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-static const struct color track_color = { .red = 40, .green = 40, .blue = 40 };
+static uint8_t mix_channel(uint8_t from, uint8_t to, int percent)
+{
+    return (uint8_t)(from + (to - from) * percent / 100);
+}
 
-static struct color dim_color(struct color color)
+// 0 percent gives FROM, and 100 percent gives TO
+static struct color mix_color(struct color from, struct color to, int percent)
 {
     return (struct color){
-        .red = color.red / 2,
-        .green = color.green / 2,
-        .blue = color.blue / 2,
+        .red = mix_channel(from.red, to.red, percent),
+        .green = mix_channel(from.green, to.green, percent),
+        .blue = mix_channel(from.blue, to.blue, percent),
     };
 }
 
@@ -78,6 +83,13 @@ void grid_set(struct grid *grid, int x, int y, struct color color)
     grid->pixels[index] = color;
 }
 
+void grid_fill(struct grid *grid, struct color color)
+{
+    for (int i = 0; i < grid->width * grid->height; i++) {
+        grid->pixels[i] = color;
+    }
+}
+
 static void print_pixel(struct color top, struct color bottom)
 {
     // Foreground color fills the top half of the cell,
@@ -125,7 +137,7 @@ static int track_step(int from, int to)
 }
 
 static void draw_track(struct grid *grid, const struct station *from,
-    const struct station *to)
+    const struct station *to, struct color color)
 {
     // The source station must be orthogonal to the destination station
     assert(from->x == to->x || from->y == to->y);
@@ -139,22 +151,29 @@ static void draw_track(struct grid *grid, const struct station *from,
     // One step is 0, so this moves in a straight line. It stops before the
     // destination, since draw_service colors that pixel
     while (x != to->x || y != to->y) {
-        grid_set(grid, x, y, track_color);
+        grid_set(grid, x, y, color);
         x += step_x;
         y += step_y;
     }
 }
 
 void draw_service(struct grid *grid, const struct service *service,
-    const bool *lights)
+    const bool *lights, const struct theme *theme)
 {
+    struct color lit_color
+        = mix_color(service->color, theme->tint, theme->tint_percent);
+    struct color unlit_color
+        = mix_color(theme->background, lit_color, theme->unlit_percent);
+    struct color track_color
+        = mix_color(theme->background, lit_color, theme->track_percent);
+
     for (size_t i = 0; i < service->station_count; i++) {
         const struct station *station = &service->stations[i];
 
         if (i > 0) {
             const struct station *prev_station = &service->stations[i - 1];
 
-            draw_track(grid, prev_station, station);
+            draw_track(grid, prev_station, station, track_color);
 
             if (station->is_corner) {
                 grid_set(grid, station->x, station->y, track_color);
@@ -162,13 +181,7 @@ void draw_service(struct grid *grid, const struct service *service,
             }
         }
 
-        struct color color;
-        if (lights[i]) {
-            color = service->color;
-        } else {
-            color = dim_color(service->color);
-        }
-
-        grid_set(grid, station->x, station->y, color);
+        grid_set(grid, station->x, station->y,
+            lights[i] ? lit_color : unlit_color);
     }
 }

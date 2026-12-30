@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 #include "map.h"
+#include "theme.h"
 
 struct grid {
     int width;
@@ -26,11 +27,13 @@ bool grid_resize(struct grid *grid, int width, int height);
 
 void grid_set(struct grid *grid, int x, int y, struct color color);
 
+void grid_fill(struct grid *grid, struct color color);
+
 void grid_print(const struct grid *grid);
 
 void grid_destroy(struct grid *grid);
 
 void draw_service(struct grid *grid, const struct service *service,
-    const bool *lights);
+    const bool *lights, const struct theme *theme);
 
 #endif

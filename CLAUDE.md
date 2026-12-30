@@ -22,6 +22,7 @@ does not track it.
 | `src/main.c` | Main loop and quitting |
 | `src/map.c` | Station and service types, and the map's size |
 | `src/draw.c` | Pixel grid and station lights |
+| `src/theme.c` | Light and dark colors |
 | `src/buffer.c` | Growable byte buffer |
 | `src/feed.c` | GTFS-realtime decoder |
 | `src/terminal.c` | Terminal setup, size, and cleanup |

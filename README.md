@@ -36,6 +36,9 @@ build/release/cmetro
 
 Press Ctrl+C to quit.
 
+The colors follow your terminal's background. To choose them yourself, pass
+`--theme light` or `--theme dark`.
+
 To run it from anywhere, install it to `~/.local/bin`:
 
 ```sh
