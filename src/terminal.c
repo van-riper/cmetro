@@ -48,6 +48,11 @@ bool terminal_size(int *columns, int *rows)
     return true;
 }
 
+void terminal_home(void)
+{
+    fputs(MOVE_TO_TOP_LEFT, stdout);
+}
+
 void terminal_close(void)
 {
     if (!is_open) {

@@ -7,6 +7,9 @@
 bool terminal_open(void);
 bool terminal_size(int *columns, int *rows);
 
+/* The next print starts at the top left, over what is already there. */
+void terminal_home(void);
+
 /* Runs on normal exit too. Calling it twice is safe. */
 void terminal_close(void);
 
