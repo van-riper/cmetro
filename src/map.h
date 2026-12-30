@@ -25,7 +25,7 @@ struct service {
     const struct station *stations;
 };
 
-enum { SERVICE_COUNT = 26, MAX_STATIONS = 60 };
+enum { SERVICE_COUNT = 26, MAX_STATIONS = 60, FEED_COUNT = 7 };
 
 const struct service *get_services(void);
 
@@ -49,5 +49,7 @@ bool service_runs_route(const struct service *service, const char *route);
  * Corners count in the index, so it also works for the service's lights.
  */
 int find_station(const struct service *service, const char *stop);
+
+const char *const *get_feed_urls(void);
 
 #endif
