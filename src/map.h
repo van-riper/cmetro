@@ -12,7 +12,7 @@ struct color {
 };
 
 struct station {
-    const char *name;
+    const char *id;
     int x;
     int y;
     bool is_corner;
