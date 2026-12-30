@@ -4,7 +4,8 @@ A live New York City subway map for your terminal, made to be left running
 like [cmatrix](https://github.com/abishekvashok/cmatrix). A station lights up
 when a train is there.
 
-**Status:** early work. The program builds, but it doesn't draw a map yet.
+**Status:** early work. The map shows live trains, but it closes if a download
+fails.
 
 ## What the first version will do
 
@@ -27,7 +28,7 @@ make release    # optimized build in build/release/cmetro
 
 ## Data
 
-Train data will come from the public feeds of the Metropolitan Transportation
+Train data comes from the public feeds of the Metropolitan Transportation
 Authority (MTA). This project is not affiliated with the MTA.
 
 ## License
