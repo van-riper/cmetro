@@ -13,6 +13,8 @@
 #define RESET_COLORS "\x1b[0m"
 #define CLEAR_SCREEN "\x1b[2J"
 #define MOVE_TO_TOP_LEFT "\x1b[H"
+#define MOVE_TO_BOTTOM_LEFT "\x1b[%d;1H"
+#define NOTICE_COLOR "\x1b[38;2;140;140;140m"
 
 static struct termios original_settings;
 static bool is_open;
@@ -51,6 +53,18 @@ bool terminal_size(int *columns, int *rows)
 void terminal_home(void)
 {
     fputs(MOVE_TO_TOP_LEFT, stdout);
+}
+
+void terminal_notice(const char *text)
+{
+    int columns, rows;
+    if (!terminal_size(&columns, &rows)) {
+        return;
+    }
+    // A longer text would wrap and scroll the whole map up by a row.
+    printf(MOVE_TO_BOTTOM_LEFT NOTICE_COLOR "%.*s" RESET_COLORS, rows, columns,
+        text);
+    fflush(stdout);
 }
 
 void terminal_close(void)
