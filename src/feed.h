@@ -24,4 +24,19 @@ struct feed_field {
 
 bool read_field(struct reader *reader, struct feed_field *feed_field);
 
+enum { ID_SIZE = 8 };
+
+struct train {
+    char route[ID_SIZE];
+    char stop[ID_SIZE];
+    bool is_stopped;
+};
+
+/**
+ * Read the train in ENTITY into TRAIN. Returns false if the feed is broken.
+ *
+ * An entity without a vehicle is fine. It leaves TRAIN empty and not stopped.
+ */
+bool read_train(struct reader *entity, struct train *train);
+
 #endif
