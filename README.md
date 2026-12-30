@@ -4,10 +4,10 @@ A live New York City subway map for your terminal, made to be left running
 like [cmatrix](https://github.com/abishekvashok/cmatrix). A station lights up
 when a train is there.
 
-**Status:** early work. The map shows live trains and keeps running when a
-download fails. It doesn't follow changes to the terminal's size yet.
+**Status:** it works. The map shows live trains, follows the size of the
+terminal, and keeps running when a download fails.
 
-## What the first version will do
+## What it does
 
 - Draw each service as its own strand on a stylized map with right angles.
 - Light a station when a train on that service is stopped there.
@@ -25,6 +25,16 @@ make            # debug build with memory checks
 make test       # run the tests
 make release    # optimized build in build/release/cmetro
 ```
+
+## Run
+
+The terminal needs at least 167 columns and 51 rows, and 24-bit color.
+
+```sh
+build/release/cmetro
+```
+
+Press Ctrl+C to quit.
 
 ## Data
 
