@@ -1,9 +1,11 @@
 #include "buffer.h"
 #include "draw.h"
+#include "feed.h"
 #include "map.h"
 #include "terminal.h"
 
 #include <errno.h>
+#include <inttypes.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -61,10 +63,30 @@ int main(int argc, char *argv[])
 
     struct buffer buffer = { 0 };
     if (!read_file(argv[1], &buffer)) {
-        buffer_destroy(&buffer); // May partially be on the heap still
+        buffer_destroy(&buffer); // May still partially be on the heap
         return 1;
     }
     fprintf(stderr, "buffer size: %zu\n", buffer.length);
+
+    struct reader reader = {
+        .bytes = buffer.address,
+        .length = buffer.length,
+        .position = 0,
+    };
+    struct feed_field feed_field;
+    int entities = 0;
+
+    while (reader.position < reader.length) {
+        if (!read_field(&reader, &feed_field)) {
+            fprintf(stderr, "cmetro: the transit feed was cut short\n");
+            buffer_destroy(&buffer);
+            return 1;
+        }
+        if (feed_field.field_number == 2) {
+            entities++;
+        }
+    }
+    fprintf(stderr, "entities: %d\n", entities);
 
     struct grid *grid = grid_create(columns, rows * 2);
     if (grid == NULL) {
