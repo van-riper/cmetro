@@ -66,6 +66,7 @@ It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
 - Decode the feed by hand. Do not add a protobuf library.
 - Use libcurl for downloads. It is the only planned dependency.
 - Run one loop with no threads.
+- Quit with Ctrl+C only. Other keys do nothing.
 - Compile map data into the program as C tables.
 - Exit with a clear error if the feed fails at launch. If it fails later, dim
   the map and show the notice.
