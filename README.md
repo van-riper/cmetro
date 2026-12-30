@@ -36,6 +36,12 @@ build/release/cmetro
 
 Press Ctrl+C to quit.
 
+To run it from anywhere, install it to `~/.local/bin`:
+
+```sh
+./install.sh
+```
+
 ## Data
 
 Train data comes from the public feeds of the Metropolitan Transportation
