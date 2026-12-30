@@ -1,5 +1,6 @@
 #include "terminal.h"
 
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
@@ -12,6 +13,7 @@
 #define SHOW_CURSOR "\x1b[?25h"
 #define RESET_COLORS "\x1b[0m"
 #define CLEAR_SCREEN "\x1b[2J"
+#define MOVE_TO_TOP_LEFT "\x1b[H"
 
 static struct termios original_settings;
 static bool is_open;
@@ -31,7 +33,8 @@ bool terminal_open(void)
     }
 
     is_open = true;
-    fputs(ENTER_ALTERNATE_SCREEN HIDE_CURSOR CLEAR_SCREEN, stdout);
+    fputs(ENTER_ALTERNATE_SCREEN HIDE_CURSOR CLEAR_SCREEN MOVE_TO_TOP_LEFT,
+        stdout);
     return fflush(stdout) == 0;
 }
 
@@ -44,6 +47,17 @@ bool terminal_size(int *columns, int *rows)
     *columns = size.ws_col;
     *rows = size.ws_row;
     return true;
+}
+
+char terminal_key(int milliseconds)
+{
+    struct pollfd input = { .fd = STDIN_FILENO, .events = POLLIN };
+    char key;
+    if (poll(&input, 1, milliseconds) > 0
+        && read(STDIN_FILENO, &key, 1) == 1) {
+        return key;
+    }
+    return 0;
 }
 
 void terminal_close(void)
