@@ -41,6 +41,17 @@ int main(void)
     assert(columns == 100);
     assert(rows == 40);
 
+    window.ws_col = 4;
+    assert(ioctl(terminal, TIOCSWINSZ, &window) == 0);
+    terminal_notice("abcdef");
+    char notice[64];
+    ssize_t length = read(controller, notice, sizeof notice - 1);
+    assert(length > 0);
+    notice[length] = '\0';
+    assert(strstr(notice, "\x1b[40;1H") != NULL);
+    assert(strstr(notice, "abcd") != NULL);
+    assert(strstr(notice, "abcde") == NULL);
+
     terminal_close();
     struct termios after;
     assert(tcgetattr(STDIN_FILENO, &after) == 0);
