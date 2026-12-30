@@ -3,6 +3,7 @@
 
 #include "buffer.h"
 
+#include <signal.h>
 #include <stdbool.h>
 
 /*
@@ -11,6 +12,12 @@
  */
 bool fetch_open(void);
 void fetch_close(void);
+
+/*
+ * SHOULD_CANCEL is the address of a flag. While it isn't 0, every download
+ * fails within about a second. The flag must last until fetch_close.
+ */
+void fetch_cancel_when(volatile sig_atomic_t *should_cancel);
 
 /*
  * Downloads URL and appends its bytes to BUFFER. Returns false on failure, and

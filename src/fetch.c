@@ -3,7 +3,11 @@
 #include <curl/curl.h>
 #include <stdio.h>
 
-enum { MAX_FEED_SIZE = 16 * 1024 * 1024, TIMEOUT_SECONDS = 10 };
+enum {
+    MAX_FEED_SIZE = 16 * 1024 * 1024,
+    CONNECT_TIMEOUT_SECONDS = 3,
+    TIMEOUT_SECONDS = 10,
+};
 
 static CURL *connection;
 static char error[CURL_ERROR_SIZE];
@@ -24,6 +28,16 @@ static size_t append_bytes(char *bytes, size_t size, size_t count, void *buffer)
     return length;
 }
 
+static int check_cancel(void *should_cancel, curl_off_t download_total,
+    curl_off_t downloaded, curl_off_t upload_total, curl_off_t uploaded)
+{
+    (void)download_total;
+    (void)downloaded;
+    (void)upload_total;
+    (void)uploaded;
+    return *(volatile sig_atomic_t *)should_cancel != 0;
+}
+
 bool fetch_open(void)
 {
     if (curl_global_init(CURL_GLOBAL_DEFAULT) != CURLE_OK) {
@@ -39,10 +53,20 @@ bool fetch_open(void)
     curl_easy_setopt(connection, CURLOPT_ERRORBUFFER, error);
     curl_easy_setopt(connection, CURLOPT_FAILONERROR, 1L);
     curl_easy_setopt(connection, CURLOPT_TIMEOUT, (long)TIMEOUT_SECONDS);
+    curl_easy_setopt(connection, CURLOPT_CONNECTTIMEOUT,
+        (long)CONNECT_TIMEOUT_SECONDS);
     curl_easy_setopt(connection, CURLOPT_NOSIGNAL, 1L);
     // An empty string asks for every compression that libcurl can undo.
     curl_easy_setopt(connection, CURLOPT_ACCEPT_ENCODING, "");
     return true;
+}
+
+void fetch_cancel_when(volatile sig_atomic_t *should_cancel)
+{
+    curl_easy_setopt(connection, CURLOPT_XFERINFOFUNCTION, check_cancel);
+    // libcurl passes this as a void *, which can't be volatile.
+    curl_easy_setopt(connection, CURLOPT_XFERINFODATA, (void *)should_cancel);
+    curl_easy_setopt(connection, CURLOPT_NOPROGRESS, 0L);
 }
 
 void fetch_close(void)
