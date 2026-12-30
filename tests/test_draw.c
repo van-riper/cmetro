@@ -50,6 +50,51 @@ static void test_grid_set_colors_one_pixel(void)
     }
 }
 
+static void test_grid_resize_makes_a_black_grid(void)
+{
+    const struct color color = { .red = 1, .green = 2, .blue = 3 };
+    const struct {
+        int width;
+        int height;
+    } sizes[] = { { 7, 4 }, { 3, 10 } };
+
+    for (size_t i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
+        int width = sizes[i].width;
+        int height = sizes[i].height;
+        struct grid *grid = grid_create(5, 6);
+        assert(grid != NULL);
+        for (int j = 0; j < 5 * 6; j++) {
+            grid->pixels[j] = color;
+        }
+
+        assert(grid_resize(grid, width, height));
+        assert(grid->width == width);
+        assert(grid->height == height);
+        for (int j = 0; j < width * height; j++) {
+            assert(grid->pixels[j].red == 0);
+            assert(grid->pixels[j].green == 0);
+            assert(grid->pixels[j].blue == 0);
+        }
+
+        grid_set(grid, width - 1, height - 1, color);
+        assert(grid->pixels[width * height - 1].red == 1);
+        grid_destroy(grid);
+    }
+}
+
+static void test_grid_resize_without_room_keeps_the_grid(void)
+{
+    struct grid *grid = grid_create(5, 6);
+    assert(grid != NULL);
+    grid_set(grid, 4, 5, (struct color){ .red = 1 });
+
+    assert(!grid_resize(grid, 10000, 10000));
+    assert(grid->width == 5);
+    assert(grid->height == 6);
+    assert(grid->pixels[29].red == 1);
+    grid_destroy(grid);
+}
+
 static void test_grid_print_stacks_two_pixels(void)
 {
     struct grid *grid = grid_create(1, 4);
@@ -82,6 +127,8 @@ static void test_grid_print_stacks_two_pixels(void)
 int main(void)
 {
     test_grid_set_colors_one_pixel();
+    test_grid_resize_makes_a_black_grid();
+    test_grid_resize_without_room_keeps_the_grid();
     test_grid_print_stacks_two_pixels();
     test_grid_without_room_is_null();
     return 0;
