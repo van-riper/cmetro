@@ -42,6 +42,12 @@ struct bounds map_bounds(const struct service *services, int count);
 
 bool service_runs_route(const struct service *service, const char *route);
 
+/**
+ * Find the station where STOP is, such as L11 for L11S. Returns its index in
+ * the service's stations, or -1 if the service doesn't stop there.
+ *
+ * Corners count in the index, so it also works for the service's lights.
+ */
 int find_station(const struct service *service, const char *stop);
 
 #endif
