@@ -48,11 +48,9 @@ bool read_field(struct reader *reader, struct feed_field *feed_field)
     if (kind == 0) {
         feed_field->value = value;
         return true;
-    }
-    if (kind != 2) {
+    } else if (kind != 2) {
         return false;
-    }
-    if (value > reader->length - reader->position) {
+    } else if (value > reader->length - reader->position) {
         return false;
     }
 
@@ -101,19 +99,25 @@ static bool read_vehicle(struct reader *vehicle, struct train *train)
             return false;
         }
 
-        if (field.field_number == VEHICLE_TRIP) {
+        switch (field.field_number) {
+
+        case VEHICLE_TRIP:
             if (!read_trip(&field.contents, train)) {
                 return false;
             }
-        } else if (field.field_number == VEHICLE_STATUS) {
-            bool is_stopped = field.value == STATUS_STOPPED;
-            if (is_stopped != train->is_stopped) {
-                train->is_stopped = is_stopped;
+            break;
+
+        case VEHICLE_STATUS:
+            if (train->is_stopped != (field.value == STATUS_STOPPED)) {
+                train->is_stopped = !train->is_stopped;
             }
-        } else if (field.field_number == VEHICLE_STOP) {
+            break;
+
+        case VEHICLE_STOP:
             if (!copy_id(train->stop, &field.contents)) {
                 return false;
             }
+            break;
         }
     }
     return true;
