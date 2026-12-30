@@ -38,6 +38,21 @@ static bool read_file(const char *path, struct buffer *buffer)
     return true;
 }
 
+static void light_train(bool lights[][MAX_STATIONS],
+    const struct service *services, const struct train *train)
+{
+    // Check every service, since the A has one entry for each branch
+    for (int i = 0; i < SERVICE_COUNT; i++) {
+        if (!service_runs_route(&services[i], train->route)) {
+            continue;
+        }
+        int station = find_station(&services[i], train->stop);
+        if (station >= 0) {
+            lights[i][station] = true;
+        }
+    }
+}
+
 int main(int argc, char *argv[])
 {
     if (argc != 2) {
@@ -73,6 +88,7 @@ int main(int argc, char *argv[])
     };
     struct feed_field feed_field;
     struct train train;
+    bool lights[SERVICE_COUNT][MAX_STATIONS] = { 0 };
 
     while (reader.position < reader.length) {
         if (!read_field(&reader, &feed_field)) {
@@ -87,7 +103,7 @@ int main(int argc, char *argv[])
                 return 1;
             }
             if (train.is_stopped) {
-                fprintf(stderr, "%s %s\n", train.route, train.stop);
+                light_train(lights, services, &train);
             }
         }
     }
@@ -100,11 +116,6 @@ int main(int argc, char *argv[])
     }
 
     grid_shift(grid, &bounds);
-
-    bool lights[SERVICE_COUNT][MAX_STATIONS] = {
-        [0] = { [1] = true, [3] = true, [6] = true, [8] = true },
-        [1] = { [0] = true, [2] = true },
-    };
 
     for (int i = 0; i < SERVICE_COUNT; i++) {
         draw_service(grid, &services[i], lights[i]);
