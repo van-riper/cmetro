@@ -44,8 +44,8 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 - Trains in both directions at one station share that service's light.
 - Tracks and empty stations are dim. Strands stay visible when the service is
   not running.
-- A rerouted train lights the station on a strand that stops there, in the
-  train's own color.
+- A train lights stations only on its own service. A rerouted train lights
+  nothing while it is at a stop its service doesn't have.
 - The Staten Island Railway is left out.
 - The map has no text. The exceptions are the "too small" warning and a small
   notice when a feed fails.
@@ -101,3 +101,12 @@ decoder with feeds cut short.
 
 - Exact shade for each color
 - How often to fetch the feeds
+
+## Far future
+
+Do not build these until Finn asks.
+
+- Show rerouted trains: light the station on a strand that stops there, in the
+  train's own color. Each light would have to hold a color instead of a `bool`.
+  Only 1 of 347 stopped trains was rerouted on a Tuesday afternoon, 2026-12-29.
+  Count them again on a weekend, when there is more track work.
