@@ -48,6 +48,20 @@ void grid_shift(struct grid *grid, const struct bounds *bounds)
     grid->shift_y = margin_y - bounds->lowest_y;
 }
 
+bool grid_resize(struct grid *grid, int width, int height)
+{
+    struct color *pixels = calloc(width * height, sizeof grid->pixels[0]);
+    if (pixels == NULL) {
+        return false;
+    }
+
+    free(grid->pixels);
+    grid->width = width;
+    grid->height = height;
+    grid->pixels = pixels;
+    return true;
+}
+
 static int grid_index(const struct grid *grid, int x, int y)
 {
     // (x, y) must be within the terminal's dimensions
