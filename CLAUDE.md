@@ -42,8 +42,10 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 - A station lights up only while a train is stopped there. There are no fades
   and no lights between stations.
 - Trains in both directions at one station share that service's light.
-- Tracks and empty stations are dim. Strands stay visible when the service is
-  not running.
+- Tracks and empty stations are dim shades of the service's color. Strands stay
+  visible when the service is not running.
+- Each borough is a plain block of land, with water between and around them.
+- There are two themes, light and dark.
 - A train lights stations only on its own service. A rerouted train lights
   nothing while it is at a stop its service doesn't have.
 - The Staten Island Railway is left out.
@@ -69,6 +71,9 @@ It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
   about half a second. Most feeds change every 10 to 15 seconds.
 - Run one loop with no threads.
 - Quit with Ctrl+C only. Other keys do nothing.
+- Pick the theme once, at startup. `--theme light` or `--theme dark` decides.
+  Without it, ask the terminal for its background color, and use dark if it
+  doesn't say.
 - Compile map data into the program as C tables.
 - Exit with a clear error if a feed fails at launch. If one fails later, only
   its trains go dark, and the notice gives the reason. Try again every round.
