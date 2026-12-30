@@ -55,6 +55,11 @@ void terminal_home(void)
     fputs(MOVE_TO_TOP_LEFT, stdout);
 }
 
+void terminal_clear(void)
+{
+    fputs(CLEAR_SCREEN, stdout);
+}
+
 void terminal_notice(const char *text)
 {
     int columns, rows;

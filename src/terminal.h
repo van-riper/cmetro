@@ -10,6 +10,8 @@ bool terminal_size(int *columns, int *rows);
 /* The next print starts at the top left, over what is already there. */
 void terminal_home(void);
 
+void terminal_clear(void);
+
 /* Writes TEXT over the bottom row, cut to fit the terminal's width. */
 void terminal_notice(const char *text);
 
