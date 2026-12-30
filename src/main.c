@@ -5,10 +5,20 @@
 #include "terminal.h"
 
 #include <errno.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
+
+static volatile sig_atomic_t should_quit;
+
+// Called when a signal arrives, so it only sets the should_quit flag
+static void handle_quit(int signal_number)
+{
+    (void)signal_number;
+    should_quit = 1;
+}
 
 static bool read_file(const char *path, struct buffer *buffer)
 {
@@ -121,9 +131,25 @@ int main(int argc, char *argv[])
         draw_service(grid, &services[i], lights[i]);
     }
 
-    grid_print(grid);
-    sleep(5);
+    struct sigaction action = { .sa_handler = handle_quit };
+    sigaction(SIGINT, &action, NULL);
+    sigaction(SIGTERM, &action, NULL);
+    sigaction(SIGHUP, &action, NULL);
 
+    if (!terminal_open()) {
+        fprintf(stderr, "cmetro: failed to open terminal: %s\n",
+            strerror(errno));
+        grid_destroy(grid);
+        buffer_destroy(&buffer);
+        return 1;
+    }
+
+    grid_print(grid);
+    while (!should_quit) {
+        sleep(1);
+    }
+
+    terminal_close();
     grid_destroy(grid);
     buffer_destroy(&buffer);
     return 0;
