@@ -941,3 +941,21 @@ const struct service *get_services(void)
 {
     return &services[0];
 }
+
+#define FEED_URL(suffix) \
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs" suffix
+
+static const char *const feed_urls[] = {
+    FEED_URL(""),
+    FEED_URL("-ace"),
+    FEED_URL("-bdfm"),
+    FEED_URL("-g"),
+    FEED_URL("-jz"),
+    FEED_URL("-nqrw"),
+    FEED_URL("-l"),
+};
+
+const char *const *get_feed_urls(void)
+{
+    return &feed_urls[0];
+}
