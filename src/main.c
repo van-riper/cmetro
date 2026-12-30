@@ -11,6 +11,8 @@
 #include <string.h>
 #include <unistd.h>
 
+enum { FEED_ENTITY = 2 };
+
 static volatile sig_atomic_t should_quit;
 
 // Called when a signal arrives, so it only sets the should_quit flag
@@ -63,10 +65,56 @@ static void light_train(bool lights[][MAX_STATIONS],
     }
 }
 
+static bool light_feed(bool lights[][MAX_STATIONS],
+    const struct service *services, const struct buffer *buffer)
+{
+    struct reader reader = {
+        .bytes = buffer->address,
+        .length = buffer->length,
+        .position = 0,
+    };
+    struct feed_field feed_field;
+    struct train train;
+    while (reader.position < reader.length) {
+        if (!read_field(&reader, &feed_field)) {
+            fprintf(stderr, "cmetro: the transit feed was cut short\n");
+            return false;
+        }
+        if (feed_field.field_number == FEED_ENTITY) {
+            if (!read_train(&feed_field.contents, &train)) {
+                fprintf(stderr, "cmetro: unable to read transit feed\n");
+                return false;
+            }
+            if (train.is_stopped) {
+                light_train(lights, services, &train);
+            }
+        }
+    }
+    return true;
+}
+
+static bool light_file(bool lights[][MAX_STATIONS],
+    const struct service *services, const char *path)
+{
+    struct buffer buffer = { 0 };
+    if (!read_file(path, &buffer)) {
+        buffer_destroy(&buffer); // May still partially be on the heap
+        return false;
+    }
+
+    if (!light_feed(lights, services, &buffer)) {
+        buffer_destroy(&buffer);
+        return false;
+    }
+
+    buffer_destroy(&buffer);
+    return true;
+}
+
 int main(int argc, char *argv[])
 {
-    if (argc != 2) {
-        fprintf(stderr, "usage: cmetro FILE\n");
+    if (argc < 2) {
+        fprintf(stderr, "usage: cmetro FILE...\n");
         return 1;
     }
 
@@ -85,43 +133,17 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    struct buffer buffer = { 0 };
-    if (!read_file(argv[1], &buffer)) {
-        buffer_destroy(&buffer); // May still partially be on the heap
-        return 1;
-    }
-
-    struct reader reader = {
-        .bytes = buffer.address,
-        .length = buffer.length,
-        .position = 0,
-    };
-    struct feed_field feed_field;
-    struct train train;
     bool lights[SERVICE_COUNT][MAX_STATIONS] = { 0 };
 
-    while (reader.position < reader.length) {
-        if (!read_field(&reader, &feed_field)) {
-            fprintf(stderr, "cmetro: the transit feed was cut short\n");
-            buffer_destroy(&buffer);
+    for (int i = 1; i < argc; i++) {
+        if (!light_file(lights, services, argv[i])) {
             return 1;
-        }
-        if (feed_field.field_number == 2) {
-            if (!read_train(&feed_field.contents, &train)) {
-                fprintf(stderr, "cmetro: unable to read transit feed\n");
-                buffer_destroy(&buffer);
-                return 1;
-            }
-            if (train.is_stopped) {
-                light_train(lights, services, &train);
-            }
         }
     }
 
     struct grid *grid = grid_create(columns, rows * 2);
     if (grid == NULL) {
         fprintf(stderr, "cmetro: out of memory\n");
-        buffer_destroy(&buffer);
         return 1;
     }
 
@@ -140,7 +162,6 @@ int main(int argc, char *argv[])
         fprintf(stderr, "cmetro: failed to open terminal: %s\n",
             strerror(errno));
         grid_destroy(grid);
-        buffer_destroy(&buffer);
         return 1;
     }
 
@@ -151,6 +172,5 @@ int main(int argc, char *argv[])
 
     terminal_close();
     grid_destroy(grid);
-    buffer_destroy(&buffer);
     return 0;
 }
