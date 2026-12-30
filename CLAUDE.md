@@ -65,6 +65,8 @@ It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
 - Draw with ANSI escape codes. Do not add ncurses.
 - Decode the feed by hand. Do not add a protobuf library.
 - Use libcurl for downloads. It is the only planned dependency.
+- Fetch all seven feeds every 10 seconds, one after another. A round takes
+  about half a second. Most feeds change every 10 to 15 seconds.
 - Run one loop with no threads.
 - Quit with Ctrl+C only. Other keys do nothing.
 - Compile map data into the program as C tables.
@@ -101,7 +103,6 @@ decoder with feeds cut short.
 ## Still open
 
 - Exact shade for each color
-- How often to fetch the feeds
 
 ## Far future
 
