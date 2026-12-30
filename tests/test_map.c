@@ -34,6 +34,7 @@ static void test_service_runs_its_route_and_the_express(void)
     assert(service_runs_route(&six, "6"));
     assert(service_runs_route(&six, "6X"));
     assert(!service_runs_route(&f, "FS"));
+    assert(!service_runs_route(&six, "L"));
 }
 
 static void test_find_station_counts_corners(void)
