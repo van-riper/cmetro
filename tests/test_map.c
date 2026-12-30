@@ -26,8 +26,38 @@ static void test_map_bounds_covers_every_service(void)
     assert(bounds.needed_rows == 13);
 }
 
+static void test_service_runs_its_route_and_the_express(void)
+{
+    const struct service six = { .name = "6" };
+    const struct service f = { .name = "F" };
+
+    assert(service_runs_route(&six, "6"));
+    assert(service_runs_route(&six, "6X"));
+    assert(!service_runs_route(&f, "FS"));
+}
+
+static void test_find_station_counts_corners(void)
+{
+    const struct station stations[] = {
+        { .id = "L10" },
+        { .is_corner = true },
+        { .id = "L11" },
+    };
+    const struct service service = {
+        .station_count = 3,
+        .stations = stations,
+    };
+
+    assert(find_station(&service, "L10N") == 0);
+    assert(find_station(&service, "L11N") == 2);
+    assert(find_station(&service, "L11S") == 2);
+    assert(find_station(&service, "H19N") == -1);
+}
+
 int main(void)
 {
     test_map_bounds_covers_every_service();
+    test_service_runs_its_route_and_the_express();
+    test_find_station_counts_corners();
     return 0;
 }
