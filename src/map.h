@@ -26,9 +26,24 @@ struct service {
     const struct station *stations;
 };
 
-enum { SERVICE_COUNT = 26, MAX_STATIONS = 60, FEED_COUNT = 7 };
+// A rectangle of land, with x and y at its top left
+struct area {
+    int x;
+    int y;
+    int width;
+    int height;
+};
+
+enum {
+    SERVICE_COUNT = 26,
+    MAX_STATIONS = 60,
+    FEED_COUNT = 7,
+    AREA_COUNT = 33,
+};
 
 const struct service *get_services(void);
+
+const struct area *get_land(void);
 
 struct bounds {
     int lowest_x;

@@ -5,11 +5,12 @@
 
 /* Percents say how far to move from the first color to the second. */
 struct theme {
-    struct color background;
+    struct color water;
+    struct color land;
     struct color tint;
     int tint_percent;  /* service color to tint: a lit station */
-    int unlit_percent; /* background to lit color: an empty station */
-    int track_percent; /* background to lit color: a track */
+    int unlit_percent; /* land to lit color: an empty station */
+    int track_percent; /* land to lit color: a track */
 };
 
 extern const struct theme dark_theme;

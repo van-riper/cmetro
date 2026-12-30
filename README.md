@@ -12,6 +12,7 @@ terminal, and keeps running when a download fails.
 - Draw each service as its own strand on a stylized map with right angles.
 - Light a station when a train on that service is stopped there.
 - Draw the map in landscape, with south on the left.
+- Show the boroughs as blocks of land, with water between them.
 - Show a warning when the terminal is too small.
 
 The Staten Island Railway is left out for now. Other cities may come later.

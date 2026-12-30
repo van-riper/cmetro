@@ -77,6 +77,14 @@ static int grid_index(const struct grid *grid, int x, int y)
     return x + (y * grid->width);
 }
 
+static bool grid_contains(const struct grid *grid, int x, int y)
+{
+    int column = x + grid->shift_x;
+    int row = y + grid->shift_y;
+    return column >= 0 && column < grid->width && row >= 0
+        && row < grid->height;
+}
+
 void grid_set(struct grid *grid, int x, int y, struct color color)
 {
     int index = grid_index(grid, x + grid->shift_x, y + grid->shift_y);
@@ -125,6 +133,18 @@ void grid_destroy(struct grid *grid)
     free(grid);
 }
 
+void draw_area(struct grid *grid, const struct area *area, struct color color)
+{
+    for (int y = area->y; y < area->y + area->height; y++) {
+        for (int x = area->x; x < area->x + area->width; x++) {
+            // An area can reach past the edge, and grid_set would stop there
+            if (grid_contains(grid, x, y)) {
+                grid_set(grid, x, y, color);
+            }
+        }
+    }
+}
+
 static int track_step(int from, int to)
 {
     if (to > from) {
@@ -163,9 +183,9 @@ void draw_service(struct grid *grid, const struct service *service,
     struct color lit_color
         = mix_color(service->color, theme->tint, theme->tint_percent);
     struct color unlit_color
-        = mix_color(theme->background, lit_color, theme->unlit_percent);
+        = mix_color(theme->land, lit_color, theme->unlit_percent);
     struct color track_color
-        = mix_color(theme->background, lit_color, theme->track_percent);
+        = mix_color(theme->land, lit_color, theme->track_percent);
 
     for (size_t i = 0; i < service->station_count; i++) {
         const struct station *station = &service->stations[i];

@@ -142,7 +142,11 @@ static bool is_too_small(const struct bounds *bounds, int columns, int rows)
 static void draw_map(struct grid *grid, const struct service *services,
     bool lights[][MAX_STATIONS], const struct theme *theme)
 {
-    grid_fill(grid, theme->background);
+    grid_fill(grid, theme->water);
+    const struct area *land = get_land();
+    for (int i = 0; i < AREA_COUNT; i++) {
+        draw_area(grid, &land[i], theme->land);
+    }
     for (int i = 0; i < SERVICE_COUNT; i++) {
         draw_service(grid, &services[i], lights[i], theme);
     }

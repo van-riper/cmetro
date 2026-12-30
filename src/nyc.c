@@ -953,6 +953,55 @@ const struct service *get_services(void)
     return &services[0];
 }
 
+/*
+ * The boroughs, with gaps between them for the rivers. Some areas reach past
+ * the outer stations, so they can be cut off in a small terminal.
+ */
+static const struct area land[AREA_COUNT] = {
+    // Manhattan, and Roosevelt Island last
+    { .x = 59, .y = -1, .width = 89, .height = 9 },
+    { .x = 63, .y = 8, .width = 83, .height = 6 },
+    { .x = 63, .y = 14, .width = 69, .height = 17 },
+    { .x = 59, .y = 31, .width = 72, .height = 6 },
+    { .x = 59, .y = 37, .width = 66, .height = 6 },
+    { .x = 64, .y = 43, .width = 61, .height = 2 },
+    { .x = 64, .y = 45, .width = 21, .height = 5 },
+    { .x = 105, .y = 45, .width = 13, .height = 2 },
+    { .x = 105, .y = 48, .width = 3, .height = 3 },
+    // Brooklyn
+    { .x = 1, .y = 10, .width = 47, .height = 7 },
+    { .x = 1, .y = 17, .width = 59, .height = 13 },
+    { .x = 1, .y = 30, .width = 57, .height = 4 },
+    { .x = 21, .y = 34, .width = 37, .height = 8 },
+    { .x = 32, .y = 42, .width = 26, .height = 2 },
+    { .x = 32, .y = 44, .width = 30, .height = 7 },
+    { .x = 32, .y = 51, .width = 56, .height = 5 },
+    { .x = 32, .y = 56, .width = 58, .height = 15 },
+    { .x = 32, .y = 71, .width = 39, .height = 9 },
+    { .x = 54, .y = 80, .width = 17, .height = 3 },
+    // Queens
+    { .x = 90, .y = 46, .width = 14, .height = 6 },
+    { .x = 109, .y = 48, .width = 15, .height = 4 },
+    { .x = 89, .y = 52, .width = 35, .height = 3 },
+    { .x = 92, .y = 55, .width = 21, .height = 17 },
+    { .x = 72, .y = 72, .width = 41, .height = 12 },
+    { .x = 42, .y = 81, .width = 11, .height = 4 },
+    { .x = 72, .y = 84, .width = 27, .height = 1 },
+    { .x = 42, .y = 85, .width = 57, .height = 11 },
+    { .x = 42, .y = 96, .width = 9, .height = 8 },
+    // The Bronx
+    { .x = 149, .y = -1, .width = 7, .height = 24 },
+    { .x = 133, .y = 23, .width = 23, .height = 13 },
+    { .x = 133, .y = 36, .width = 39, .height = 2 },
+    { .x = 126, .y = 38, .width = 46, .height = 6 },
+    { .x = 126, .y = 44, .width = 38, .height = 13 },
+};
+
+const struct area *get_land(void)
+{
+    return &land[0];
+}
+
 #define FEED_URL(suffix) \
     "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs" suffix
 
