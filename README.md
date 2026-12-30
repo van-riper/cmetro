@@ -4,8 +4,8 @@ A live New York City subway map for your terminal, made to be left running
 like [cmatrix](https://github.com/abishekvashok/cmatrix). A station lights up
 when a train is there.
 
-**Status:** early work. The map shows live trains, but it closes if a download
-fails.
+**Status:** early work. The map shows live trains and keeps running when a
+download fails. It doesn't follow changes to the terminal's size yet.
 
 ## What the first version will do
 
