@@ -34,6 +34,9 @@ bool terminal_open(void)
 
     struct termios settings = original_settings;
     settings.c_lflag &= ~(tcflag_t)(ICANON | ECHO);
+    // Ctrl+\ and Ctrl+Z would leave the map on screen, so only Ctrl+C works
+    settings.c_cc[VQUIT] = _POSIX_VDISABLE;
+    settings.c_cc[VSUSP] = _POSIX_VDISABLE;
     if (atexit(terminal_close) != 0
         || tcsetattr(STDIN_FILENO, TCSAFLUSH, &settings) == -1) {
         return false;
