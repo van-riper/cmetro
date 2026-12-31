@@ -58,19 +58,81 @@ static bool is_too_small(const struct bounds *bounds, int columns, int rows)
     return bounds->needed_columns > columns || bounds->needed_rows > rows;
 }
 
-static void draw_map(struct grid *grid, const struct service *services,
-    const struct lights *lights, const struct theme *theme)
+static void draw_map(struct grid *grid, const struct lights *lights,
+    const struct theme *theme)
 {
+    const struct service *services = get_services();
+
     grid_fill(grid, theme->water);
     const struct area *land = get_land();
+
     for (int i = 0; i < AREA_COUNT; i++) {
         draw_area(grid, &land[i], theme->land);
     }
+
     for (int i = 0; i < SERVICE_COUNT; i++) {
         draw_service(grid, &services[i], lights->is_lit[i], theme);
     }
+
     terminal_home();
     grid_print(grid);
+
+    const char *error = lights_error(lights);
+    if (error != NULL) {
+        terminal_notice(error);
+    }
+}
+
+static bool fit_grid(struct grid *grid, const struct bounds *bounds,
+    int columns, int rows)
+{
+    // Width and height unchanged
+    if (grid->width == columns && grid->height == rows * 2) {
+        return true;
+    }
+
+    if (!grid_resize(grid, columns, rows * 2)) {
+        return false;
+    }
+    grid_center(grid, bounds);
+    return true;
+}
+
+// Runs until the user quits. Sets HAS_ROOM to false if out of memory
+static void run_map_loop(struct grid *grid, const struct bounds *bounds,
+    struct lights *lights, const struct theme *theme, bool *has_room)
+{
+    int columns = grid->width;
+    int rows = grid->height / 2;
+    int next_feed = 0;
+
+    while (!should_quit) {
+
+        // Leaves both numbers alone if it fails
+        terminal_size(&columns, &rows);
+
+        // Draw the map and handle feed errors unless the terminal is too small
+        if (is_too_small(bounds, columns, rows)) {
+            terminal_clear();
+            terminal_notice("the terminal is too small");
+        } else {
+            if (!fit_grid(grid, bounds, columns, rows)) {
+                *has_room = false;
+                return;
+            }
+            draw_map(grid, lights, theme);
+        }
+
+        // Ctrl+C may have arrived while drawing, and sleep would still wait
+        if (should_quit) {
+            break;
+        }
+        sleep(SECONDS_BETWEEN_FEEDS);
+
+        // Update one feed at a time, so the map changes in small steps
+        lights_update(lights, next_feed);
+        next_feed = (next_feed + 1) % FEED_COUNT;
+    }
 }
 
 int main(int argc, char **argv)
@@ -100,6 +162,7 @@ int main(int argc, char **argv)
             bounds.needed_columns, bounds.needed_rows);
         return 1;
     }
+    bool has_room = true;
 
     if (!fetch_open()) {
         fprintf(stderr, "cmetro: could not set up downloads\n");
@@ -138,49 +201,7 @@ int main(int argc, char **argv)
         theme = terminal_is_light() ? &light_theme : &dark_theme;
     }
 
-    int new_columns, new_rows;
-    int next_feed = 0;
-    bool has_room = true;
-
-    // Main loop
-    while (!should_quit) {
-
-        // Make sure terminal size hasn't changed, resize otherwise
-        if (terminal_size(&new_columns, &new_rows)
-            && (new_columns != columns || new_rows != rows)) {
-            columns = new_columns;
-            rows = new_rows;
-            if (!is_too_small(&bounds, columns, rows)) {
-                has_room = grid_resize(grid, columns, rows * 2);
-                if (!has_room) {
-                    break;
-                }
-                grid_center(grid, &bounds);
-            }
-        }
-
-        // Draw the map and handle feed errors unless the terminal is too small
-        if (is_too_small(&bounds, columns, rows)) {
-            terminal_clear();
-            terminal_notice("the terminal is too small");
-        } else {
-            draw_map(grid, services, &lights, theme);
-            const char *error = lights_error(&lights);
-            if (error != NULL) {
-                terminal_notice(error);
-            }
-        }
-
-        // Ctrl+C may have arrived while drawing, and sleep would still wait
-        if (should_quit) {
-            break;
-        }
-        sleep(SECONDS_BETWEEN_FEEDS);
-
-        // Update one feed at a time, so the map changes in small steps
-        lights_update(&lights, next_feed);
-        next_feed = (next_feed + 1) % FEED_COUNT;
-    }
+    run_map_loop(grid, &bounds, &lights, theme, &has_room);
 
     terminal_close();
     grid_destroy(grid);
