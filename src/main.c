@@ -209,7 +209,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    grid_shift(grid, &bounds);
+    grid_center(grid, &bounds);
 
     struct sigaction action = { .sa_handler = handle_quit };
     sigaction(SIGINT, &action, NULL);
@@ -245,7 +245,7 @@ int main(int argc, char **argv)
                 if (!has_room) {
                     break;
                 }
-                grid_shift(grid, &bounds);
+                grid_center(grid, &bounds);
             }
         }
 

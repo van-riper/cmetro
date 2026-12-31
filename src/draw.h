@@ -15,13 +15,13 @@ struct grid {
 
 struct grid *grid_create(int width, int height);
 
-void grid_shift(struct grid *grid, const struct bounds *bounds);
+void grid_center(struct grid *grid, const struct bounds *bounds);
 
 /**
  * Give GRID a new size and make every pixel black. Returns false if out of
  * memory, and GRID keeps its old size and pixels.
  *
- * Call grid_shift afterwards to center the map again.
+ * Call grid_center afterwards to center the map again.
  */
 bool grid_resize(struct grid *grid, int width, int height);
 

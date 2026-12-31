@@ -45,7 +45,7 @@ struct grid *grid_create(int width, int height)
     return grid;
 }
 
-void grid_shift(struct grid *grid, const struct bounds *bounds)
+void grid_center(struct grid *grid, const struct bounds *bounds)
 {
     int margin_x = (grid->width - bounds->needed_columns) / 2;
     int margin_y = (grid->height - (bounds->needed_rows * 2)) / 2;
