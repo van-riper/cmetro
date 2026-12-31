@@ -28,12 +28,16 @@ int main(void)
     struct termios before;
     assert(tcgetattr(STDIN_FILENO, &before) == 0);
     assert(before.c_lflag & ECHO);
+    assert(before.c_cc[VQUIT] != _POSIX_VDISABLE);
+    assert(before.c_cc[VSUSP] != _POSIX_VDISABLE);
 
     assert(terminal_open());
     struct termios during;
     assert(tcgetattr(STDIN_FILENO, &during) == 0);
     assert(!(during.c_lflag & (ICANON | ECHO)));
     assert(during.c_lflag & ISIG);
+    assert(during.c_cc[VQUIT] == _POSIX_VDISABLE);
+    assert(during.c_cc[VSUSP] == _POSIX_VDISABLE);
     assert_output_contains(controller, "\x1b[?1049h");
 
     int columns, rows;
@@ -56,6 +60,8 @@ int main(void)
     struct termios after;
     assert(tcgetattr(STDIN_FILENO, &after) == 0);
     assert(after.c_lflag == before.c_lflag);
+    assert(after.c_cc[VQUIT] == before.c_cc[VQUIT]);
+    assert(after.c_cc[VSUSP] == before.c_cc[VSUSP]);
     assert_output_contains(controller, "\x1b[?1049l");
     return 0;
 }
