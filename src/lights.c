@@ -93,6 +93,16 @@ bool lights_update(struct lights *lights, int feed)
     return light_url(lights, feed);
 }
 
+bool lights_load_all(struct lights *lights)
+{
+    for (int i = 0; i < FEED_COUNT; i++) {
+        if (!lights_update(lights, i)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 const char *lights_error(const struct lights *lights)
 {
     for (int i = 0; i < FEED_COUNT; i++) {

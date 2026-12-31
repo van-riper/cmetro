@@ -19,6 +19,12 @@ struct lights {
 bool lights_update(struct lights *lights, int feed);
 
 /**
+ * Load all feeds at once so the map fills in at startup.
+ * Returns false if any of the feed downloads fail.
+ */
+bool lights_load_all(struct lights *lights);
+
+/**
  * Returns the first failed feed's error, or NULL if every feed works
  */
 const char *lights_error(const struct lights *lights);

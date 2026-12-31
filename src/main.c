@@ -12,9 +12,9 @@
 #include <string.h>
 #include <unistd.h>
 
-enum { SECONDS_BETWEEN_FEEDS = 1 };
-
 static const char version[] = "0.1.0";
+
+enum { SECONDS_BETWEEN_FEEDS = 1 };
 
 static volatile sig_atomic_t should_quit;
 
@@ -23,6 +23,14 @@ static void handle_quit(int signal_number)
 {
     (void)signal_number;
     should_quit = 1;
+}
+
+static void catch_quit_signals(void)
+{
+    struct sigaction action = { .sa_handler = handle_quit };
+    sigaction(SIGINT, &action, NULL);
+    sigaction(SIGTERM, &action, NULL);
+    sigaction(SIGHUP, &action, NULL);
 }
 
 // Leaves THEME alone if there are no arguments
@@ -99,15 +107,12 @@ int main(int argc, char **argv)
     }
     fetch_cancel_when(&should_quit);
 
+    // Load all feeds now so the map starts full
     struct lights lights = { 0 };
-
-    // Load every feed first, so the map starts full
-    for (int i = 0; i < FEED_COUNT; i++) {
-        if (!lights_update(&lights, i)) {
-            fprintf(stderr, "cmetro: %s\n", lights.errors[i]);
-            fetch_close();
-            return 1;
-        }
+    if (!lights_load_all(&lights)) {
+        fprintf(stderr, "cmetro: %s\n", lights_error(&lights));
+        fetch_close();
+        return 1;
     }
 
     struct grid *grid = grid_create(columns, rows * 2);
@@ -119,10 +124,7 @@ int main(int argc, char **argv)
 
     grid_center(grid, &bounds);
 
-    struct sigaction action = { .sa_handler = handle_quit };
-    sigaction(SIGINT, &action, NULL);
-    sigaction(SIGTERM, &action, NULL);
-    sigaction(SIGHUP, &action, NULL);
+    catch_quit_signals();
 
     if (!terminal_open()) {
         fprintf(stderr, "cmetro: failed to open terminal: %s\n",
