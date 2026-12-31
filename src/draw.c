@@ -82,7 +82,7 @@ static bool grid_contains(const struct grid *grid, int x, int y)
     int column = x + grid->shift_x;
     int row = y + grid->shift_y;
     return column >= 0 && column < grid->width && row >= 0
-        && row < grid->height;
+           && row < grid->height;
 }
 
 void grid_set(struct grid *grid, int x, int y, struct color color)
@@ -180,12 +180,12 @@ static void draw_track(struct grid *grid, const struct station *from,
 void draw_service(struct grid *grid, const struct service *service,
     const bool *lights, const struct theme *theme)
 {
-    struct color lit_color
-        = mix_color(service->color, theme->tint, theme->tint_percent);
-    struct color unlit_color
-        = mix_color(theme->land, lit_color, theme->unlit_percent);
-    struct color track_color
-        = mix_color(theme->land, lit_color, theme->track_percent);
+    struct color lit_color =
+        mix_color(service->color, theme->tint, theme->tint_percent);
+    struct color unlit_color =
+        mix_color(theme->land, lit_color, theme->unlit_percent);
+    struct color track_color =
+        mix_color(theme->land, lit_color, theme->track_percent);
 
     for (size_t i = 0; i < service->station_count; i++) {
         const struct station *station = &service->stations[i];
