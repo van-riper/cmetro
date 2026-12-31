@@ -17,6 +17,8 @@ enum { SECONDS_BETWEEN_FEEDS = 1 };
 enum { ERROR_SIZE = 512 };
 enum { FEED_ENTITY = 2 };
 
+static const char version[] = "0.1.0";
+
 static volatile sig_atomic_t should_quit;
 
 // Called when a signal arrives, so it only sets the should_quit flag
@@ -156,9 +158,14 @@ static void draw_map(struct grid *grid, const struct service *services,
 
 int main(int argc, char **argv)
 {
+    if (argc == 2 && strcmp(argv[1], "--version") == 0) {
+        printf("cmetro %s\n", version);
+        return 0;
+    }
+
     const struct theme *theme = NULL;
     if (!read_arguments(argc, argv, &theme)) {
-        fprintf(stderr, "usage: cmetro [--theme light|dark]\n");
+        fprintf(stderr, "usage: cmetro [--theme light|dark | --version]\n");
         return 1;
     }
 

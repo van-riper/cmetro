@@ -40,6 +40,8 @@ Press Ctrl+C to quit.
 The colors follow your terminal's background. To choose them yourself, pass
 `--theme light` or `--theme dark`.
 
+`cmetro --version` prints the version.
+
 To run it from anywhere, install it to `~/.local/bin`:
 
 ```sh
