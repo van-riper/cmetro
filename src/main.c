@@ -1,7 +1,6 @@
-#include "buffer.h"
 #include "draw.h"
-#include "feed.h"
 #include "fetch.h"
+#include "lights.h"
 #include "map.h"
 #include "terminal.h"
 #include "theme.h"
@@ -14,8 +13,6 @@
 #include <unistd.h>
 
 enum { SECONDS_BETWEEN_FEEDS = 1 };
-enum { ERROR_SIZE = 512 };
-enum { FEED_ENTITY = 2 };
 
 static const char version[] = "0.1.0";
 
@@ -48,101 +45,13 @@ static bool read_arguments(int argc, char **argv, const struct theme **theme)
     return false;
 }
 
-static void light_train(bool lights[][MAX_STATIONS],
-    const struct service *services, const struct train *train)
-{
-    // Check every service, since the A has one entry for each branch
-    for (int i = 0; i < SERVICE_COUNT; i++) {
-        if (!service_runs_route(&services[i], train->route)) {
-            continue;
-        }
-        int station = find_station(&services[i], train->stop);
-        if (station >= 0) {
-            lights[i][station] = true;
-        }
-    }
-}
-
-static bool light_feed(bool lights[][MAX_STATIONS],
-    const struct service *services, const struct buffer *buffer,
-    const char *url, char *error)
-{
-    struct reader reader = {
-        .bytes = buffer->address,
-        .length = buffer->length,
-        .position = 0,
-    };
-    struct feed_field feed_field;
-    struct train train;
-    while (reader.position < reader.length) {
-        if (!read_field(&reader, &feed_field)) {
-            snprintf(error, ERROR_SIZE, "%s: the feed was cut short", url);
-            return false;
-        }
-        if (feed_field.field_number == FEED_ENTITY) {
-            if (!read_train(&feed_field.contents, &train)) {
-                snprintf(error, ERROR_SIZE, "%s: could not read a train", url);
-                return false;
-            }
-            if (train.is_stopped) {
-                light_train(lights, services, &train);
-            }
-        }
-    }
-    return true;
-}
-
-static bool light_url(bool lights[][MAX_STATIONS],
-    const struct service *services, const char *url, char *error)
-{
-    struct buffer buffer = { 0 };
-    if (!fetch(url, &buffer)) {
-        snprintf(error, ERROR_SIZE, "%s: %s", url, fetch_error());
-        buffer_destroy(&buffer); // May still partially be on the heap
-        return false;
-    }
-
-    if (!light_feed(lights, services, &buffer, url, error)) {
-        buffer_destroy(&buffer);
-        return false;
-    }
-
-    buffer_destroy(&buffer);
-    return true;
-}
-
-// Replaces the lights of one feed's services and leaves the rest alone.
-// ERROR is empty afterwards unless the feed failed
-static bool update_feed(bool lights[][MAX_STATIONS],
-    const struct service *services, int feed, char *error)
-{
-    for (int i = 0; i < SERVICE_COUNT; i++) {
-        if (services[i].feed == feed) {
-            memset(lights[i], 0, sizeof lights[i]);
-        }
-    }
-    error[0] = '\0';
-    return light_url(lights, services, get_feed_urls()[feed], error);
-}
-
-// Returns NULL if every feed works
-static const char *find_error(char errors[][ERROR_SIZE])
-{
-    for (int i = 0; i < FEED_COUNT; i++) {
-        if (errors[i][0] != '\0') {
-            return errors[i];
-        }
-    }
-    return NULL;
-}
-
 static bool is_too_small(const struct bounds *bounds, int columns, int rows)
 {
     return bounds->needed_columns > columns || bounds->needed_rows > rows;
 }
 
 static void draw_map(struct grid *grid, const struct service *services,
-    bool lights[][MAX_STATIONS], const struct theme *theme)
+    const struct lights *lights, const struct theme *theme)
 {
     grid_fill(grid, theme->water);
     const struct area *land = get_land();
@@ -150,7 +59,7 @@ static void draw_map(struct grid *grid, const struct service *services,
         draw_area(grid, &land[i], theme->land);
     }
     for (int i = 0; i < SERVICE_COUNT; i++) {
-        draw_service(grid, &services[i], lights[i], theme);
+        draw_service(grid, &services[i], lights->is_lit[i], theme);
     }
     terminal_home();
     grid_print(grid);
@@ -190,13 +99,12 @@ int main(int argc, char **argv)
     }
     fetch_cancel_when(&should_quit);
 
-    bool lights[SERVICE_COUNT][MAX_STATIONS] = { 0 };
-    char errors[FEED_COUNT][ERROR_SIZE] = { 0 };
+    struct lights lights = { 0 };
 
     // Load every feed first, so the map starts full
     for (int i = 0; i < FEED_COUNT; i++) {
-        if (!update_feed(lights, services, i, errors[i])) {
-            fprintf(stderr, "cmetro: %s\n", errors[i]);
+        if (!lights_update(&lights, i)) {
+            fprintf(stderr, "cmetro: %s\n", lights.errors[i]);
             fetch_close();
             return 1;
         }
@@ -254,8 +162,8 @@ int main(int argc, char **argv)
             terminal_clear();
             terminal_notice("the terminal is too small");
         } else {
-            draw_map(grid, services, lights, theme);
-            const char *error = find_error(errors);
+            draw_map(grid, services, &lights, theme);
+            const char *error = lights_error(&lights);
             if (error != NULL) {
                 terminal_notice(error);
             }
@@ -268,7 +176,7 @@ int main(int argc, char **argv)
         sleep(SECONDS_BETWEEN_FEEDS);
 
         // Update one feed at a time, so the map changes in small steps
-        update_feed(lights, services, next_feed, errors[next_feed]);
+        lights_update(&lights, next_feed);
         next_feed = (next_feed + 1) % FEED_COUNT;
     }
 
