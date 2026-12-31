@@ -28,7 +28,7 @@ does not track it.
 | `src/feed.c` | GTFS-realtime decoder |
 | `src/terminal.c` | Terminal setup, size, and cleanup |
 | `src/fetch.c` | Feed downloads with libcurl |
-| `src/nyc.c` | NYC layout tables and feed URLs |
+| `src/nyc.c` | NYC layout tables, borough shapes, and feed URLs |
 
 Keep code for one city out of the drawing code. Do not build a plugin system.
 
@@ -112,6 +112,10 @@ decoder with feeds cut short.
 ## Still open
 
 - Exact shade for each color
+- The MTA's [terms](https://www.mta.info/developers/terms-and-conditions) want an
+  app's users to get the data from the app's own server. `cmetro` downloads
+  straight from the MTA, as other open source projects do. Only the MTA can say
+  whether that is fine.
 
 ## Far future
 
