@@ -21,6 +21,7 @@ does not track it.
 |---|---|
 | `src/main.c` | Main loop and quitting |
 | `src/map.c` | Station and service types, and the map's size |
+| `src/lights.c` | Which stations are lit, and each feed's error |
 | `src/draw.c` | Pixel grid and station lights |
 | `src/theme.c` | Light and dark colors |
 | `src/buffer.c` | Growable byte buffer |
