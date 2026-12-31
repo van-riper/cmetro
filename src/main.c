@@ -261,7 +261,10 @@ int main(int argc, char **argv)
             }
         }
 
-        // Ctrl+C ends the pause early
+        // Ctrl+C may have arrived while drawing, and sleep would still wait
+        if (should_quit) {
+            break;
+        }
         sleep(SECONDS_BETWEEN_FEEDS);
 
         // Update one feed at a time, so the map changes in small steps
