@@ -1,8 +1,7 @@
 # cmetro
 
 <p align="center">
-  <img width="1630" height="1080" alt="cmetro screenshot"
-    src="https://github.com/user-attachments/assets/60e8d0b5-0a4b-4876-a1a8-4bdedc614450">
+  <img src="docs/screenshot.png" alt="cmetro screenshot" width=800>
 </p>
 
 A real-time New York City subway map for your terminal, made to be left running
