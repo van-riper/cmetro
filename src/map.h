@@ -31,6 +31,12 @@ struct point {
     int y;
 };
 
+struct label {
+    const char *text;
+    int x;
+    int y;
+};
+
 // An outline to fill in, with its corners in order. The last joins the first
 struct shape {
     bool is_border;
@@ -43,11 +49,14 @@ enum {
     MAX_STATIONS = 60,
     FEED_COUNT = 7,
     SHAPE_COUNT = 6,
+    LABEL_COUNT = 4,
 };
 
 const struct service *get_services(void);
 
 const struct shape *get_shapes(void);
+
+const struct label *get_labels(void);
 
 struct bounds {
     int lowest_x;

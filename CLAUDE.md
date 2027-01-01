@@ -51,8 +51,8 @@ Keep code for one city out of the drawing code. Do not build a plugin system.
 - A train lights stations only on its own service. A rerouted train lights
   nothing while it is at a stop its service doesn't have.
 - The Staten Island Railway is left out.
-- The map has no text. The exceptions are the "too small" warning and a small
-  notice when a feed fails.
+- The only text is each borough's name on an empty patch of its land, the
+  "too small" warning, and a small notice when a feed fails.
 - Do not use MTA logos or route bullets.
 
 ### Orientation

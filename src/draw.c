@@ -8,6 +8,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static uint8_t mix_channel(uint8_t from, uint8_t to, int percent)
 {
@@ -99,7 +100,32 @@ static void print_pixel(struct color top, struct color bottom)
     printf("▀\x1b[0m");
 }
 
-void grid_print(const struct grid *grid)
+static void print_letter(char letter, struct color text,
+    struct color background)
+{
+    printf("\x1b[38;2;%d;%d;%dm", text.red, text.green, text.blue);
+    printf("\x1b[48;2;%d;%d;%dm", background.red, background.green,
+        background.blue);
+    printf("%c\x1b[0m", letter);
+}
+
+// Returns '\0' if no label covers the cell
+static char letter_at(const struct grid *grid, const struct label *labels,
+    size_t label_count, int column, int row)
+{
+    for (size_t i = 0; i < label_count; i++) {
+        int offset = column - (labels[i].x + grid->shift_x);
+
+        if ((labels[i].y + grid->shift_y) / 2 == row && offset >= 0
+            && (size_t)offset < strlen(labels[i].text)) {
+            return labels[i].text[offset];
+        }
+    }
+    return '\0';
+}
+
+void grid_print(const struct grid *grid, const struct label *labels,
+    size_t label_count, struct color text_color)
 {
     for (int y = 0; y < grid->height; y += 2) {
         if (y > 0) {
@@ -113,7 +139,12 @@ void grid_print(const struct grid *grid)
             const struct color color_top = grid->pixels[fg_index];
             const struct color color_bottom = grid->pixels[bg_index];
 
-            print_pixel(color_top, color_bottom);
+            char letter = letter_at(grid, labels, label_count, x, y / 2);
+            if (letter == '\0') {
+                print_pixel(color_top, color_bottom);
+            } else {
+                print_letter(letter, text_color, color_top);
+            }
         }
     }
     fflush(stdout);

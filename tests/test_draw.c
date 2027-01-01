@@ -108,7 +108,7 @@ static void test_grid_print_stacks_two_pixels(void)
     int original = dup(STDOUT_FILENO);
     assert(original != -1);
     assert(dup2(fileno(file), STDOUT_FILENO) != -1);
-    grid_print(grid);
+    grid_print(grid, NULL, 0, (struct color){ 0 });
     assert(dup2(original, STDOUT_FILENO) != -1);
     close(original);
     grid_destroy(grid);

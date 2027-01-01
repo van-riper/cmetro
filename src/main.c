@@ -76,7 +76,7 @@ static void draw_map(struct grid *grid, const struct lights *lights,
     }
 
     terminal_home();
-    grid_print(grid);
+    grid_print(grid, get_labels(), LABEL_COUNT, theme->label);
 
     const char *error = lights_error(lights);
     if (error != NULL) {

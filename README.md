@@ -12,7 +12,7 @@ when a train is currently stopped there.
 
 - Draws each service as its own strand on a stylized map with right angles.
 - Lays the map out in landscape, with south on the left.
-- Shows the boroughs as blocks of land, with water between them.
+- Shows the boroughs as named blocks of land, with water between them.
 - Stays centered when you resize the terminal, and warns you if it gets too
   small.
 - Keeps running if a download fails later on, and tells you why. If one fails

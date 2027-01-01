@@ -20,13 +20,13 @@ enum {
     FEED_L,
 };
 
-#define SERVICE(service_name, service_feed, service_color, table) \
-    { \
-        .name = service_name, \
-        .feed = service_feed, \
-        .color = service_color, \
-        .station_count = sizeof table / sizeof table[0], \
-        .stations = table, \
+#define SERVICE(service_name, service_feed, service_color, table)              \
+    {                                                                          \
+        .name = service_name,                                                  \
+        .feed = service_feed,                                                  \
+        .color = service_color,                                                \
+        .station_count = sizeof table / sizeof table[0],                       \
+        .stations = table,                                                     \
     }
 
 /*
@@ -52,18 +52,18 @@ static const struct station stations_1[] = {
     { .id = "115", .x = 119, .y = 2 }, // 137 St-City College
     { .id = "116", .x = 111, .y = 2 }, // 125 St
     { .id = "117", .x = 105, .y = 2 }, // 116 St-Columbia University
-    { .id = "118", .x = 97, .y = 2 }, // Cathedral Pkwy (110 St)
-    { .id = "119", .x = 91, .y = 2 }, // 103 St
-    { .id = "120", .x = 83, .y = 2 }, // 96 St
-    { .id = "121", .x = 75, .y = 2 }, // 86 St
-    { .id = "122", .x = 69, .y = 2 }, // 79 St
+    { .id = "118", .x = 97, .y = 2 },  // Cathedral Pkwy (110 St)
+    { .id = "119", .x = 91, .y = 2 },  // 103 St
+    { .id = "120", .x = 83, .y = 2 },  // 96 St
+    { .id = "121", .x = 75, .y = 2 },  // 86 St
+    { .id = "122", .x = 69, .y = 2 },  // 79 St
     { .x = 68, .y = 2, .is_corner = true },
     { .id = "123", .x = 68, .y = 9 }, // 72 St
     { .id = "124", .x = 68, .y = 5 }, // 66 St-Lincoln Center
     { .x = 68, .y = 2, .is_corner = true },
-    { .id = "125", .x = 68, .y = 3 }, // 59 St-Columbus Circle
-    { .id = "126", .x = 68, .y = 5 }, // 50 St
-    { .id = "127", .x = 68, .y = 9 }, // Times Sq-42 St
+    { .id = "125", .x = 68, .y = 3 },  // 59 St-Columbus Circle
+    { .id = "126", .x = 68, .y = 5 },  // 50 St
+    { .id = "127", .x = 68, .y = 9 },  // Times Sq-42 St
     { .id = "128", .x = 68, .y = 13 }, // 34 St-Penn Station
     { .x = 68, .y = 14, .is_corner = true },
     { .id = "129", .x = 65, .y = 14 }, // 28 St
@@ -112,12 +112,12 @@ static const struct station stations_2[] = {
     { .id = "120", .x = 115, .y = 4 }, // 96 St
     { .id = "123", .x = 111, .y = 4 }, // 72 St
     { .id = "127", .x = 105, .y = 4 }, // Times Sq-42 St
-    { .id = "128", .x = 97, .y = 4 }, // 34 St-Penn Station
-    { .id = "132", .x = 91, .y = 4 }, // 14 St
-    { .id = "137", .x = 83, .y = 4 }, // Chambers St
-    { .id = "228", .x = 77, .y = 4 }, // Park Place
+    { .id = "128", .x = 97, .y = 4 },  // 34 St-Penn Station
+    { .id = "132", .x = 91, .y = 4 },  // 14 St
+    { .id = "137", .x = 83, .y = 4 },  // Chambers St
+    { .id = "228", .x = 77, .y = 4 },  // Park Place
     { .x = 70, .y = 4, .is_corner = true },
-    { .id = "229", .x = 70, .y = 5 }, // Fulton St
+    { .id = "229", .x = 70, .y = 5 },  // Fulton St
     { .id = "230", .x = 70, .y = 11 }, // Wall St
     { .x = 70, .y = 16, .is_corner = true },
     { .id = "231", .x = 67, .y = 16 }, // Clark St
@@ -152,12 +152,12 @@ static const struct station stations_3[] = {
     { .id = "120", .x = 115, .y = 6 }, // 96 St
     { .id = "123", .x = 111, .y = 6 }, // 72 St
     { .id = "127", .x = 105, .y = 6 }, // Times Sq-42 St
-    { .id = "128", .x = 99, .y = 6 }, // 34 St-Penn Station
-    { .id = "132", .x = 91, .y = 6 }, // 14 St
-    { .id = "137", .x = 85, .y = 6 }, // Chambers St
-    { .id = "228", .x = 79, .y = 6 }, // Park Place
+    { .id = "128", .x = 99, .y = 6 },  // 34 St-Penn Station
+    { .id = "132", .x = 91, .y = 6 },  // 14 St
+    { .id = "137", .x = 85, .y = 6 },  // Chambers St
+    { .id = "228", .x = 79, .y = 6 },  // Park Place
     { .x = 74, .y = 6, .is_corner = true },
-    { .id = "229", .x = 74, .y = 7 }, // Fulton St
+    { .id = "229", .x = 74, .y = 7 },  // Fulton St
     { .id = "230", .x = 74, .y = 15 }, // Wall St
     { .x = 74, .y = 18, .is_corner = true },
     { .id = "231", .x = 71, .y = 18 }, // Clark St
@@ -201,11 +201,11 @@ static const struct station stations_4[] = {
     { .id = "621", .x = 127, .y = 36 }, // 125 St
     { .id = "626", .x = 117, .y = 36 }, // 86 St
     { .id = "629", .x = 105, .y = 36 }, // 59 St
-    { .id = "631", .x = 95, .y = 36 }, // Grand Central-42 St
-    { .id = "635", .x = 87, .y = 36 }, // 14 St-Union Sq
-    { .id = "640", .x = 79, .y = 36 }, // Brooklyn Bridge-City Hall
-    { .id = "418", .x = 71, .y = 36 }, // Fulton St
-    { .id = "419", .x = 65, .y = 36 }, // Wall St
+    { .id = "631", .x = 95, .y = 36 },  // Grand Central-42 St
+    { .id = "635", .x = 87, .y = 36 },  // 14 St-Union Sq
+    { .id = "640", .x = 79, .y = 36 },  // Brooklyn Bridge-City Hall
+    { .id = "418", .x = 71, .y = 36 },  // Fulton St
+    { .id = "419", .x = 65, .y = 36 },  // Wall St
     { .x = 62, .y = 36, .is_corner = true },
     { .id = "420", .x = 62, .y = 41 }, // Bowling Green
     { .id = "423", .x = 62, .y = 49 }, // Borough Hall
@@ -238,11 +238,11 @@ static const struct station stations_5[] = {
     { .id = "621", .x = 127, .y = 38 }, // 125 St
     { .id = "626", .x = 117, .y = 38 }, // 86 St
     { .id = "629", .x = 105, .y = 38 }, // 59 St
-    { .id = "631", .x = 95, .y = 38 }, // Grand Central-42 St
-    { .id = "635", .x = 87, .y = 38 }, // 14 St-Union Sq
-    { .id = "640", .x = 81, .y = 38 }, // Brooklyn Bridge-City Hall
-    { .id = "418", .x = 73, .y = 38 }, // Fulton St
-    { .id = "419", .x = 67, .y = 38 }, // Wall St
+    { .id = "631", .x = 95, .y = 38 },  // Grand Central-42 St
+    { .id = "635", .x = 87, .y = 38 },  // 14 St-Union Sq
+    { .id = "640", .x = 81, .y = 38 },  // Brooklyn Bridge-City Hall
+    { .id = "418", .x = 73, .y = 38 },  // Fulton St
+    { .id = "419", .x = 67, .y = 38 },  // Wall St
     { .x = 64, .y = 38, .is_corner = true },
     { .id = "420", .x = 64, .y = 43 }, // Bowling Green
     { .id = "423", .x = 64, .y = 49 }, // Borough Hall
@@ -290,16 +290,16 @@ static const struct station stations_6[] = {
     { .id = "628", .x = 109, .y = 40 }, // 68 St-Hunter College
     { .id = "629", .x = 105, .y = 40 }, // 59 St
     { .id = "630", .x = 101, .y = 40 }, // 51 St
-    { .id = "631", .x = 95, .y = 40 }, // Grand Central-42 St
-    { .id = "632", .x = 91, .y = 40 }, // 33 St
-    { .id = "633", .x = 89, .y = 40 }, // 28 St
-    { .id = "634", .x = 85, .y = 40 }, // 23 St-Baruch College
-    { .id = "635", .x = 83, .y = 40 }, // 14 St-Union Sq
-    { .id = "636", .x = 79, .y = 40 }, // Astor Pl
-    { .id = "637", .x = 77, .y = 40 }, // Bleecker St
-    { .id = "638", .x = 73, .y = 40 }, // Spring St
-    { .id = "639", .x = 71, .y = 40 }, // Canal St
-    { .id = "640", .x = 67, .y = 40 }, // Brooklyn Bridge-City Hall
+    { .id = "631", .x = 95, .y = 40 },  // Grand Central-42 St
+    { .id = "632", .x = 91, .y = 40 },  // 33 St
+    { .id = "633", .x = 89, .y = 40 },  // 28 St
+    { .id = "634", .x = 85, .y = 40 },  // 23 St-Baruch College
+    { .id = "635", .x = 83, .y = 40 },  // 14 St-Union Sq
+    { .id = "636", .x = 79, .y = 40 },  // Astor Pl
+    { .id = "637", .x = 77, .y = 40 },  // Bleecker St
+    { .id = "638", .x = 73, .y = 40 },  // Spring St
+    { .id = "639", .x = 71, .y = 40 },  // Canal St
+    { .id = "640", .x = 67, .y = 40 },  // Brooklyn Bridge-City Hall
 };
 
 static const struct station stations_7[] = {
@@ -319,7 +319,7 @@ static const struct station stations_7[] = {
     { .id = "715", .x = 109, .y = 63 }, // 40 St-Lowery St
     { .id = "716", .x = 107, .y = 63 }, // 33 St-Rawson St
     { .id = "718", .x = 103, .y = 63 }, // Queensboro Plaza
-    { .id = "719", .x = 99, .y = 63 }, // Court Sq
+    { .id = "719", .x = 99, .y = 63 },  // Court Sq
     { .x = 94, .y = 63, .is_corner = true },
     { .id = "720", .x = 94, .y = 55 }, // Hunters Point Av
     { .id = "721", .x = 94, .y = 51 }, // Vernon Blvd-Jackson Av
@@ -341,12 +341,12 @@ static const struct station stations_A[] = {
     { .id = "A12", .x = 129, .y = 8 }, // 145 St
     { .id = "A15", .x = 123, .y = 8 }, // 125 St
     { .id = "A24", .x = 107, .y = 8 }, // 59 St-Columbus Circle
-    { .id = "A27", .x = 95, .y = 8 }, // 42 St-Port Authority Bus Terminal
-    { .id = "A28", .x = 83, .y = 8 }, // 34 St-Penn Station
-    { .id = "A31", .x = 71, .y = 8 }, // 14 St
-    { .id = "A32", .x = 61, .y = 8 }, // W 4 St-Wash Sq
-    { .id = "A34", .x = 49, .y = 8 }, // Canal St
-    { .id = "A36", .x = 37, .y = 8 }, // Chambers St
+    { .id = "A27", .x = 95, .y = 8 },  // 42 St-Port Authority Bus Terminal
+    { .id = "A28", .x = 83, .y = 8 },  // 34 St-Penn Station
+    { .id = "A31", .x = 71, .y = 8 },  // 14 St
+    { .id = "A32", .x = 61, .y = 8 },  // W 4 St-Wash Sq
+    { .id = "A34", .x = 49, .y = 8 },  // Canal St
+    { .id = "A36", .x = 37, .y = 8 },  // Chambers St
     { .x = 32, .y = 8, .is_corner = true },
     { .id = "A38", .x = 32, .y = 15 }, // Fulton St
     { .id = "A40", .x = 32, .y = 27 }, // High St
@@ -363,10 +363,10 @@ static const struct station stations_A[] = {
     { .id = "A60", .x = 80, .y = 83 }, // 88 St
     { .id = "A61", .x = 80, .y = 95 }, // Rockaway Blvd
     { .x = 80, .y = 97, .is_corner = true },
-    { .id = "H01", .x = 78, .y = 97 }, // Aqueduct Racetrack
-    { .id = "H02", .x = 74, .y = 97 }, // Aqueduct-N Conduit Av
-    { .id = "H03", .x = 71, .y = 97 }, // Howard Beach-JFK Airport
-    { .id = "H04", .x = 66, .y = 97 }, // Broad Channel
+    { .id = "H01", .x = 78, .y = 97 },  // Aqueduct Racetrack
+    { .id = "H02", .x = 74, .y = 97 },  // Aqueduct-N Conduit Av
+    { .id = "H03", .x = 71, .y = 97 },  // Howard Beach-JFK Airport
+    { .id = "H04", .x = 66, .y = 97 },  // Broad Channel
     { .id = "H06", .x = 66, .y = 101 }, // Beach 67 St
     { .id = "H07", .x = 68, .y = 101 }, // Beach 60 St
     { .id = "H08", .x = 71, .y = 101 }, // Beach 44 St
@@ -399,15 +399,15 @@ static const struct station stations_C[] = {
     { .id = "A22", .x = 109, .y = 10 }, // 72 St
     { .id = "A24", .x = 107, .y = 10 }, // 59 St-Columbus Circle
     { .id = "A25", .x = 101, .y = 10 }, // 50 St
-    { .id = "A27", .x = 95, .y = 10 }, // 42 St-Port Authority Bus Terminal
-    { .id = "A28", .x = 87, .y = 10 }, // 34 St-Penn Station
-    { .id = "A30", .x = 81, .y = 10 }, // 23 St
-    { .id = "A31", .x = 73, .y = 10 }, // 14 St
-    { .id = "A32", .x = 67, .y = 10 }, // W 4 St-Wash Sq
-    { .id = "A33", .x = 59, .y = 10 }, // Spring St
-    { .id = "A34", .x = 51, .y = 10 }, // Canal St
-    { .id = "A36", .x = 45, .y = 10 }, // Chambers St
-    { .id = "A38", .x = 37, .y = 10 }, // Fulton St
+    { .id = "A27", .x = 95, .y = 10 },  // 42 St-Port Authority Bus Terminal
+    { .id = "A28", .x = 87, .y = 10 },  // 34 St-Penn Station
+    { .id = "A30", .x = 81, .y = 10 },  // 23 St
+    { .id = "A31", .x = 73, .y = 10 },  // 14 St
+    { .id = "A32", .x = 67, .y = 10 },  // W 4 St-Wash Sq
+    { .id = "A33", .x = 59, .y = 10 },  // Spring St
+    { .id = "A34", .x = 51, .y = 10 },  // Canal St
+    { .id = "A36", .x = 45, .y = 10 },  // Chambers St
+    { .id = "A38", .x = 37, .y = 10 },  // Fulton St
     { .x = 34, .y = 10, .is_corner = true },
     { .id = "A40", .x = 34, .y = 15 }, // High St
     { .id = "A41", .x = 34, .y = 21 }, // Jay St-MetroTech
@@ -566,15 +566,15 @@ static const struct station stations_F[] = {
     { .id = "F11", .x = 104, .y = 39 }, // Lexington Av/53 St
     { .x = 104, .y = 32, .is_corner = true },
     { .id = "F12", .x = 103, .y = 32 }, // 5 Av/53 St
-    { .id = "D15", .x = 95, .y = 32 }, // 47-50 Sts-Rockefeller Ctr
-    { .id = "D16", .x = 91, .y = 32 }, // 42 St-Bryant Pk
-    { .id = "D17", .x = 87, .y = 32 }, // 34 St-Herald Sq
-    { .id = "D18", .x = 83, .y = 32 }, // 23 St
-    { .id = "D19", .x = 79, .y = 32 }, // 14 St
-    { .id = "D20", .x = 73, .y = 32 }, // W 4 St-Wash Sq
-    { .id = "D21", .x = 69, .y = 32 }, // Broadway-Lafayette St
-    { .id = "F14", .x = 65, .y = 32 }, // 2 Av
-    { .id = "F15", .x = 61, .y = 32 }, // Delancey St-Essex St
+    { .id = "D15", .x = 95, .y = 32 },  // 47-50 Sts-Rockefeller Ctr
+    { .id = "D16", .x = 91, .y = 32 },  // 42 St-Bryant Pk
+    { .id = "D17", .x = 87, .y = 32 },  // 34 St-Herald Sq
+    { .id = "D18", .x = 83, .y = 32 },  // 23 St
+    { .id = "D19", .x = 79, .y = 32 },  // 14 St
+    { .id = "D20", .x = 73, .y = 32 },  // W 4 St-Wash Sq
+    { .id = "D21", .x = 69, .y = 32 },  // Broadway-Lafayette St
+    { .id = "F14", .x = 65, .y = 32 },  // 2 Av
+    { .id = "F15", .x = 61, .y = 32 },  // Delancey St-Essex St
     { .x = 58, .y = 32, .is_corner = true },
     { .id = "F16", .x = 58, .y = 33 }, // East Broadway
     { .id = "F18", .x = 58, .y = 37 }, // York St
@@ -621,13 +621,13 @@ static const struct station stations_M[] = {
     { .id = "B08", .x = 112, .y = 39 }, // Lexington Av/63 St
     { .x = 112, .y = 34, .is_corner = true },
     { .id = "B10", .x = 101, .y = 34 }, // 57 St
-    { .id = "D15", .x = 95, .y = 34 }, // 47-50 Sts-Rockefeller Ctr
-    { .id = "D16", .x = 91, .y = 34 }, // 42 St-Bryant Pk
-    { .id = "D17", .x = 89, .y = 34 }, // 34 St-Herald Sq
-    { .id = "D18", .x = 85, .y = 34 }, // 23 St
-    { .id = "D19", .x = 81, .y = 34 }, // 14 St
-    { .id = "D20", .x = 78, .y = 34 }, // W 4 St-Wash Sq
-    { .id = "D21", .x = 75, .y = 34 }, // Broadway-Lafayette St
+    { .id = "D15", .x = 95, .y = 34 },  // 47-50 Sts-Rockefeller Ctr
+    { .id = "D16", .x = 91, .y = 34 },  // 42 St-Bryant Pk
+    { .id = "D17", .x = 89, .y = 34 },  // 34 St-Herald Sq
+    { .id = "D18", .x = 85, .y = 34 },  // 23 St
+    { .id = "D19", .x = 81, .y = 34 },  // 14 St
+    { .id = "D20", .x = 78, .y = 34 },  // W 4 St-Wash Sq
+    { .id = "D21", .x = 75, .y = 34 },  // Broadway-Lafayette St
     { .x = 74, .y = 34, .is_corner = true },
     { .id = "M18", .x = 74, .y = 43 }, // Delancey St-Essex St
     { .id = "M16", .x = 74, .y = 57 }, // Marcy Av
@@ -675,12 +675,12 @@ static const struct station stations_J[] = {
     { .id = "G05", .x = 107, .y = 97 }, // Jamaica Center-York College
     { .id = "G06", .x = 104, .y = 97 }, // Sutphin Blvd-Archer Av-JFK Airport
     { .id = "J12", .x = 102, .y = 97 }, // 121 St
-    { .id = "J13", .x = 99, .y = 97 }, // 111 St
-    { .id = "J14", .x = 96, .y = 97 }, // 104 St
-    { .id = "J15", .x = 92, .y = 97 }, // Woodhaven Blvd
-    { .id = "J16", .x = 88, .y = 97 }, // 85 St-Forest Pkwy
-    { .id = "J17", .x = 88, .y = 93 }, // 75 St-Elderts Ln
-    { .id = "J19", .x = 88, .y = 89 }, // Cypress Hills
+    { .id = "J13", .x = 99, .y = 97 },  // 111 St
+    { .id = "J14", .x = 96, .y = 97 },  // 104 St
+    { .id = "J15", .x = 92, .y = 97 },  // Woodhaven Blvd
+    { .id = "J16", .x = 88, .y = 97 },  // 85 St-Forest Pkwy
+    { .id = "J17", .x = 88, .y = 93 },  // 75 St-Elderts Ln
+    { .id = "J19", .x = 88, .y = 89 },  // Cypress Hills
     { .x = 88, .y = 85, .is_corner = true },
     { .id = "J20", .x = 87, .y = 85 }, // Crescent St
     { .id = "J21", .x = 83, .y = 85 }, // Norwood Av
@@ -710,8 +710,8 @@ static const struct station stations_J[] = {
 static const struct station stations_Z[] = {
     { .id = "G05", .x = 107, .y = 99 }, // Jamaica Center-York College
     { .id = "G06", .x = 101, .y = 99 }, // Sutphin Blvd-Archer Av-JFK Airport
-    { .id = "J12", .x = 96, .y = 99 }, // 121 St
-    { .id = "J14", .x = 90, .y = 99 }, // 104 St
+    { .id = "J12", .x = 96, .y = 99 },  // 121 St
+    { .id = "J14", .x = 90, .y = 99 },  // 104 St
     { .x = 86, .y = 99, .is_corner = true },
     { .id = "J15", .x = 86, .y = 97 }, // Woodhaven Blvd
     { .id = "J17", .x = 86, .y = 91 }, // 75 St-Elderts Ln
@@ -735,7 +735,7 @@ static const struct station stations_Z[] = {
 };
 
 static const struct station stations_L[] = {
-    { .id = "L01", .x = 82, .y = 9 }, // 8 Av
+    { .id = "L01", .x = 82, .y = 9 },  // 8 Av
     { .id = "L02", .x = 82, .y = 31 }, // 6 Av
     { .id = "L03", .x = 82, .y = 39 }, // 14 St-Union Sq
     { .id = "L05", .x = 82, .y = 43 }, // 3 Av
@@ -775,13 +775,13 @@ static const struct station stations_N[] = {
     { .id = "R13", .x = 110, .y = 27 }, // 5 Av/59 St
     { .x = 110, .y = 20, .is_corner = true },
     { .id = "R14", .x = 103, .y = 20 }, // 57 St-7 Av
-    { .id = "R15", .x = 99, .y = 20 }, // 49 St
-    { .id = "R16", .x = 95, .y = 20 }, // Times Sq-42 St
-    { .id = "R17", .x = 85, .y = 20 }, // 34 St-Herald Sq
-    { .id = "R20", .x = 77, .y = 20 }, // 14 St-Union Sq
-    { .id = "Q01", .x = 67, .y = 20 }, // Canal St
-    { .id = "R31", .x = 59, .y = 20 }, // Atlantic Av-Barclays Ctr
-    { .id = "R36", .x = 49, .y = 20 }, // 36 St
+    { .id = "R15", .x = 99, .y = 20 },  // 49 St
+    { .id = "R16", .x = 95, .y = 20 },  // Times Sq-42 St
+    { .id = "R17", .x = 85, .y = 20 },  // 34 St-Herald Sq
+    { .id = "R20", .x = 77, .y = 20 },  // 14 St-Union Sq
+    { .id = "Q01", .x = 67, .y = 20 },  // Canal St
+    { .id = "R31", .x = 59, .y = 20 },  // Atlantic Av-Barclays Ctr
+    { .id = "R36", .x = 49, .y = 20 },  // 36 St
     { .x = 44, .y = 20, .is_corner = true },
     { .id = "R41", .x = 44, .y = 25 }, // 59 St
     { .id = "N02", .x = 44, .y = 33 }, // 8 Av
@@ -792,7 +792,7 @@ static const struct station stations_N[] = {
     { .id = "N06", .x = 33, .y = 60 }, // 20 Av
     { .id = "N07", .x = 25, .y = 60 }, // Bay Pkwy
     { .id = "N08", .x = 15, .y = 60 }, // Kings Hwy
-    { .id = "N09", .x = 7, .y = 60 }, // Avenue U
+    { .id = "N09", .x = 7, .y = 60 },  // Avenue U
     { .x = 6, .y = 60, .is_corner = true },
     { .id = "N10", .x = 6, .y = 69 }, // 86 St
     { .id = "D43", .x = 6, .y = 78 }, // Coney Island-Stillwell Av
@@ -806,15 +806,15 @@ static const struct station stations_Q[] = {
     { .id = "B08", .x = 114, .y = 39 }, // Lexington Av/63 St
     { .x = 114, .y = 22, .is_corner = true },
     { .id = "R14", .x = 103, .y = 22 }, // 57 St-7 Av
-    { .id = "R16", .x = 95, .y = 22 }, // Times Sq-42 St
-    { .id = "R17", .x = 89, .y = 22 }, // 34 St-Herald Sq
-    { .id = "R20", .x = 83, .y = 22 }, // 14 St-Union Sq
-    { .id = "Q01", .x = 77, .y = 22 }, // Canal St
-    { .id = "R30", .x = 71, .y = 22 }, // DeKalb Av
-    { .id = "D24", .x = 65, .y = 22 }, // Atlantic Av-Barclays Ctr
-    { .id = "D25", .x = 59, .y = 22 }, // 7 Av
-    { .id = "D26", .x = 53, .y = 22 }, // Prospect Park
-    { .id = "D27", .x = 47, .y = 22 }, // Parkside Av
+    { .id = "R16", .x = 95, .y = 22 },  // Times Sq-42 St
+    { .id = "R17", .x = 89, .y = 22 },  // 34 St-Herald Sq
+    { .id = "R20", .x = 83, .y = 22 },  // 14 St-Union Sq
+    { .id = "Q01", .x = 77, .y = 22 },  // Canal St
+    { .id = "R30", .x = 71, .y = 22 },  // DeKalb Av
+    { .id = "D24", .x = 65, .y = 22 },  // Atlantic Av-Barclays Ctr
+    { .id = "D25", .x = 59, .y = 22 },  // 7 Av
+    { .id = "D26", .x = 53, .y = 22 },  // Prospect Park
+    { .id = "D27", .x = 47, .y = 22 },  // Parkside Av
     { .x = 46, .y = 22, .is_corner = true },
     { .id = "D28", .x = 46, .y = 27 }, // Church Av
     { .id = "D29", .x = 46, .y = 33 }, // Beverley Rd
@@ -854,17 +854,17 @@ static const struct station stations_R[] = {
     { .id = "R13", .x = 108, .y = 29 }, // 5 Av/59 St
     { .x = 108, .y = 24, .is_corner = true },
     { .id = "R14", .x = 103, .y = 24 }, // 57 St-7 Av
-    { .id = "R15", .x = 99, .y = 24 }, // 49 St
-    { .id = "R16", .x = 95, .y = 24 }, // Times Sq-42 St
-    { .id = "R17", .x = 89, .y = 24 }, // 34 St-Herald Sq
-    { .id = "R18", .x = 85, .y = 24 }, // 28 St
-    { .id = "R19", .x = 79, .y = 24 }, // 23 St
-    { .id = "R20", .x = 75, .y = 24 }, // 14 St-Union Sq
-    { .id = "R21", .x = 69, .y = 24 }, // 8 St-NYU
-    { .id = "R22", .x = 63, .y = 24 }, // Prince St
-    { .id = "R23", .x = 59, .y = 24 }, // Canal St
-    { .id = "R24", .x = 53, .y = 24 }, // City Hall
-    { .id = "R25", .x = 49, .y = 24 }, // Cortlandt St
+    { .id = "R15", .x = 99, .y = 24 },  // 49 St
+    { .id = "R16", .x = 95, .y = 24 },  // Times Sq-42 St
+    { .id = "R17", .x = 89, .y = 24 },  // 34 St-Herald Sq
+    { .id = "R18", .x = 85, .y = 24 },  // 28 St
+    { .id = "R19", .x = 79, .y = 24 },  // 23 St
+    { .id = "R20", .x = 75, .y = 24 },  // 14 St-Union Sq
+    { .id = "R21", .x = 69, .y = 24 },  // 8 St-NYU
+    { .id = "R22", .x = 63, .y = 24 },  // Prince St
+    { .id = "R23", .x = 59, .y = 24 },  // Canal St
+    { .id = "R24", .x = 53, .y = 24 },  // City Hall
+    { .id = "R25", .x = 49, .y = 24 },  // Cortlandt St
     { .x = 48, .y = 24, .is_corner = true },
     { .id = "R26", .x = 48, .y = 29 }, // Rector St
     { .id = "R27", .x = 48, .y = 35 }, // Whitehall St-South Ferry
@@ -902,19 +902,19 @@ static const struct station stations_W[] = {
     { .id = "R13", .x = 106, .y = 35 }, // 5 Av/59 St
     { .x = 106, .y = 26, .is_corner = true },
     { .id = "R14", .x = 103, .y = 26 }, // 57 St-7 Av
-    { .id = "R15", .x = 99, .y = 26 }, // 49 St
-    { .id = "R16", .x = 95, .y = 26 }, // Times Sq-42 St
-    { .id = "R17", .x = 91, .y = 26 }, // 34 St-Herald Sq
-    { .id = "R18", .x = 89, .y = 26 }, // 28 St
-    { .id = "R19", .x = 85, .y = 26 }, // 23 St
-    { .id = "R20", .x = 81, .y = 26 }, // 14 St-Union Sq
-    { .id = "R21", .x = 77, .y = 26 }, // 8 St-NYU
-    { .id = "R22", .x = 75, .y = 26 }, // Prince St
-    { .id = "R23", .x = 71, .y = 26 }, // Canal St
-    { .id = "R24", .x = 67, .y = 26 }, // City Hall
-    { .id = "R25", .x = 63, .y = 26 }, // Cortlandt St
-    { .id = "R26", .x = 61, .y = 26 }, // Rector St
-    { .id = "R27", .x = 57, .y = 26 }, // Whitehall St-South Ferry
+    { .id = "R15", .x = 99, .y = 26 },  // 49 St
+    { .id = "R16", .x = 95, .y = 26 },  // Times Sq-42 St
+    { .id = "R17", .x = 91, .y = 26 },  // 34 St-Herald Sq
+    { .id = "R18", .x = 89, .y = 26 },  // 28 St
+    { .id = "R19", .x = 85, .y = 26 },  // 23 St
+    { .id = "R20", .x = 81, .y = 26 },  // 14 St-Union Sq
+    { .id = "R21", .x = 77, .y = 26 },  // 8 St-NYU
+    { .id = "R22", .x = 75, .y = 26 },  // Prince St
+    { .id = "R23", .x = 71, .y = 26 },  // Canal St
+    { .id = "R24", .x = 67, .y = 26 },  // City Hall
+    { .id = "R25", .x = 63, .y = 26 },  // Cortlandt St
+    { .id = "R26", .x = 61, .y = 26 },  // Rector St
+    { .id = "R27", .x = 57, .y = 26 },  // Whitehall St-South Ferry
 };
 
 static const struct station stations_GS[] = {
@@ -978,42 +978,99 @@ const struct service *get_services(void)
  */
 
 static const struct point manhattan[] = {
-    { 154, 0 }, { 154, 12 }, { 149, 12 }, { 128, 33 }, { 128, 45 }, { 24, 45 },
-    { 17, 38 }, { 17, 22 }, { 39, 0 },
+    { 154, 0 },
+    { 154, 12 },
+    { 149, 12 },
+    { 128, 33 },
+    { 128, 45 },
+    { 24, 45 },
+    { 17, 38 },
+    { 17, 22 },
+    { 39, 0 },
 };
 
 static const struct point roosevelt_island[] = {
-    { 106, 46 }, { 117, 46 }, { 117, 48 }, { 106, 48 },
+    { 106, 46 },
+    { 117, 46 },
+    { 117, 48 },
+    { 106, 48 },
 };
 
 static const struct point bronx[] = {
-    { 157, 0 }, { 400, 0 }, { 400, 68 }, { 163, 68 }, { 158, 73 }, { 142, 73 },
-    { 131, 62 }, { 131, 34 }, { 151, 14 }, { 157, 14 },
+    { 157, 0 },
+    { 400, 0 },
+    { 400, 68 },
+    { 163, 68 },
+    { 158, 73 },
+    { 142, 73 },
+    { 131, 62 },
+    { 131, 34 },
+    { 151, 14 },
+    { 157, 14 },
 };
 
 static const struct point long_island[] = {
-    { 128, 49 }, { 128, 69 }, { 359, 300 }, { 239, 300 }, { 35, 96 },
-    { 35, 95 }, { 52, 95 }, { 58, 101 }, { 75, 101 }, { 66, 92 }, { 14, 92 },
-    { 0, 78 }, { 0, 62 }, { 5, 57 }, { 5, 36 }, { 11, 30 }, { 13, 30 },
-    { 13, 43 }, { 19, 49 }, { 86, 49 }, { 92, 49 }, { 92, 57 }, { 94, 57 },
+    { 128, 49 },
+    { 128, 69 },
+    { 359, 300 },
+    { 239, 300 },
+    { 35, 96 },
+    { 35, 95 },
+    { 52, 95 },
+    { 58, 101 },
+    { 75, 101 },
+    { 66, 92 },
+    { 14, 92 },
+    { 0, 78 },
+    { 0, 62 },
+    { 5, 57 },
+    { 5, 36 },
+    { 11, 30 },
+    { 13, 30 },
+    { 13, 43 },
+    { 19, 49 },
+    { 86, 49 },
+    { 92, 49 },
+    { 92, 57 },
+    { 94, 57 },
     { 94, 49 },
 };
 
 static const struct point broad_channel[] = {
-    { 61, 98 }, { 64, 95 }, { 66, 95 }, { 68, 97 }, { 68, 98 }, { 66, 100 },
+    { 61, 98 },
+    { 64, 95 },
+    { 66, 95 },
+    { 68, 97 },
+    { 68, 98 },
+    { 66, 100 },
     { 63, 100 },
 };
 
 static const struct point queens_border[] = {
-    { 93, 57 }, { 94, 57 }, { 94, 64 }, { 87, 71 }, { 87, 76 }, { 94, 83 },
-    { 94, 88 }, { 91, 91 }, { 78, 91 }, { 72, 97 }, { 71, 97 }, { 78, 90 },
-    { 91, 90 }, { 93, 88 }, { 93, 83 }, { 86, 76 }, { 86, 71 }, { 93, 64 },
+    { 93, 57 },
+    { 94, 57 },
+    { 94, 64 },
+    { 87, 71 },
+    { 87, 76 },
+    { 94, 83 },
+    { 94, 88 },
+    { 91, 91 },
+    { 78, 91 },
+    { 72, 97 },
+    { 71, 97 },
+    { 78, 90 },
+    { 91, 90 },
+    { 93, 88 },
+    { 93, 83 },
+    { 86, 76 },
+    { 86, 71 },
+    { 93, 64 },
 };
 
-#define SHAPE(table) \
-    { \
-        .point_count = sizeof table / sizeof table[0], \
-        .points = table, \
+#define SHAPE(table)                                                           \
+    {                                                                          \
+        .point_count = sizeof table / sizeof table[0],                         \
+        .points = table,                                                       \
     }
 
 static const struct shape shapes[SHAPE_COUNT] = {
@@ -1034,8 +1091,21 @@ const struct shape *get_shapes(void)
     return &shapes[0];
 }
 
-#define FEED_URL(suffix) \
-    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs" suffix
+static const struct label labels[LABEL_COUNT] = {
+    { .text = "Manhattan", .x = 46, .y = 4 },
+    { .text = "The Bronx", .x = 148, .y = 28 },
+    { .text = "Brooklyn", .x = 14, .y = 83 },
+    { .text = "Queens", .x = 124, .y = 76 },
+};
+
+const struct label *get_labels(void)
+{
+    return &labels[0];
+}
+
+#define FEED_URL(suffix)                                                       \
+    "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/"                  \
+    "nyct%2Fgtfs" suffix
 
 static const char *const feed_urls[] = {
     [FEED_1234567S] = FEED_URL(""),

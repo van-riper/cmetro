@@ -29,7 +29,13 @@ void grid_set(struct grid *grid, int x, int y, struct color color);
 
 void grid_fill(struct grid *grid, struct color color);
 
-void grid_print(const struct grid *grid);
+/**
+ * Print two rows of pixels per line of text. A label replaces the cells from
+ * its position rightward, on the color of each cell's top pixel. Its text
+ * must be ASCII.
+ */
+void grid_print(const struct grid *grid, const struct label *labels,
+    size_t label_count, struct color text_color);
 
 void grid_destroy(struct grid *grid);
 
