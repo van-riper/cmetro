@@ -12,7 +12,7 @@
 #include <string.h>
 #include <unistd.h>
 
-static const char version[] = "0.1.0";
+static const char version[] = "0.1.1";
 
 enum { SECONDS_BETWEEN_FEEDS = 1 };
 
