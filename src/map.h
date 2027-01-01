@@ -26,24 +26,28 @@ struct service {
     const struct station *stations;
 };
 
-// A rectangle of land, with x and y at its top left
-struct area {
+struct point {
     int x;
     int y;
-    int width;
-    int height;
+};
+
+// An outline to fill in, with its corners in order. The last joins the first
+struct shape {
+    bool is_border;
+    size_t point_count;
+    const struct point *points;
 };
 
 enum {
     SERVICE_COUNT = 26,
     MAX_STATIONS = 60,
     FEED_COUNT = 7,
-    AREA_COUNT = 33,
+    SHAPE_COUNT = 6,
 };
 
 const struct service *get_services(void);
 
-const struct area *get_land(void);
+const struct shape *get_shapes(void);
 
 struct bounds {
     int lowest_x;

@@ -7,6 +7,7 @@
 struct theme {
     struct color water;
     struct color land;
+    struct color border;
     struct color tint;
     int tint_percent;  /* service color to tint: a lit station */
     int unlit_percent; /* land to lit color: an empty station */

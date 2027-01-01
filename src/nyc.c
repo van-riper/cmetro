@@ -954,52 +954,66 @@ const struct service *get_services(void)
 }
 
 /*
- * The boroughs, with gaps between them for the rivers. Some areas reach past
- * the outer stations, so they can be cut off in a small terminal.
+ * The land, traced from the MTA's subway diagram. Points sit on the corners of
+ * pixels, and every edge is straight or at 45 degrees. The Bronx and Long
+ * Island run far past the map, so they fill a terminal of any size.
  */
-static const struct area land[AREA_COUNT] = {
-    // Manhattan, and Roosevelt Island last
-    { .x = 59, .y = -1, .width = 89, .height = 9 },
-    { .x = 63, .y = 8, .width = 83, .height = 6 },
-    { .x = 63, .y = 14, .width = 69, .height = 17 },
-    { .x = 59, .y = 31, .width = 72, .height = 6 },
-    { .x = 59, .y = 37, .width = 66, .height = 6 },
-    { .x = 64, .y = 43, .width = 61, .height = 2 },
-    { .x = 64, .y = 45, .width = 21, .height = 5 },
-    { .x = 105, .y = 45, .width = 13, .height = 2 },
-    { .x = 105, .y = 48, .width = 3, .height = 3 },
-    // Brooklyn
-    { .x = 1, .y = 10, .width = 47, .height = 7 },
-    { .x = 1, .y = 17, .width = 59, .height = 13 },
-    { .x = 1, .y = 30, .width = 57, .height = 4 },
-    { .x = 21, .y = 34, .width = 37, .height = 8 },
-    { .x = 32, .y = 42, .width = 26, .height = 2 },
-    { .x = 32, .y = 44, .width = 30, .height = 7 },
-    { .x = 32, .y = 51, .width = 56, .height = 5 },
-    { .x = 32, .y = 56, .width = 58, .height = 15 },
-    { .x = 32, .y = 71, .width = 39, .height = 9 },
-    { .x = 54, .y = 80, .width = 17, .height = 3 },
-    // Queens
-    { .x = 90, .y = 46, .width = 14, .height = 6 },
-    { .x = 109, .y = 48, .width = 15, .height = 4 },
-    { .x = 89, .y = 52, .width = 35, .height = 3 },
-    { .x = 92, .y = 55, .width = 21, .height = 17 },
-    { .x = 72, .y = 72, .width = 41, .height = 12 },
-    { .x = 42, .y = 81, .width = 11, .height = 4 },
-    { .x = 72, .y = 84, .width = 27, .height = 1 },
-    { .x = 42, .y = 85, .width = 57, .height = 11 },
-    { .x = 42, .y = 96, .width = 9, .height = 8 },
-    // The Bronx
-    { .x = 149, .y = -1, .width = 7, .height = 24 },
-    { .x = 133, .y = 23, .width = 23, .height = 13 },
-    { .x = 133, .y = 36, .width = 39, .height = 2 },
-    { .x = 126, .y = 38, .width = 46, .height = 6 },
-    { .x = 126, .y = 44, .width = 38, .height = 13 },
+
+static const struct point manhattan[] = {
+    { 154, 0 }, { 154, 12 }, { 149, 12 }, { 128, 33 }, { 128, 45 }, { 24, 45 },
+    { 17, 38 }, { 17, 22 }, { 39, 0 },
 };
 
-const struct area *get_land(void)
+static const struct point roosevelt_island[] = {
+    { 106, 46 }, { 117, 46 }, { 117, 48 }, { 106, 48 },
+};
+
+static const struct point bronx[] = {
+    { 157, 0 }, { 400, 0 }, { 400, 68 }, { 163, 68 }, { 158, 73 }, { 142, 73 },
+    { 131, 62 }, { 131, 34 }, { 151, 14 }, { 157, 14 },
+};
+
+static const struct point long_island[] = {
+    { 128, 49 }, { 128, 69 }, { 359, 300 }, { 239, 300 }, { 35, 96 },
+    { 35, 95 }, { 52, 95 }, { 58, 101 }, { 75, 101 }, { 66, 92 }, { 14, 92 },
+    { 0, 78 }, { 0, 62 }, { 5, 57 }, { 5, 36 }, { 11, 30 }, { 13, 30 },
+    { 13, 43 }, { 19, 49 }, { 86, 49 }, { 92, 49 }, { 92, 57 }, { 94, 57 },
+    { 94, 49 },
+};
+
+static const struct point broad_channel[] = {
+    { 61, 98 }, { 64, 95 }, { 66, 95 }, { 68, 97 }, { 68, 98 }, { 66, 100 },
+    { 63, 100 },
+};
+
+static const struct point queens_border[] = {
+    { 93, 57 }, { 94, 57 }, { 94, 64 }, { 87, 71 }, { 87, 76 }, { 94, 83 },
+    { 94, 88 }, { 91, 91 }, { 78, 91 }, { 72, 97 }, { 71, 97 }, { 78, 90 },
+    { 91, 90 }, { 93, 88 }, { 93, 83 }, { 86, 76 }, { 86, 71 }, { 93, 64 },
+};
+
+#define SHAPE(table) \
+    { \
+        .point_count = sizeof table / sizeof table[0], \
+        .points = table, \
+    }
+
+static const struct shape shapes[SHAPE_COUNT] = {
+    SHAPE(manhattan),
+    SHAPE(roosevelt_island),
+    SHAPE(bronx),
+    SHAPE(long_island),
+    SHAPE(broad_channel),
+    {
+        .is_border = true,
+        .point_count = sizeof queens_border / sizeof queens_border[0],
+        .points = queens_border,
+    },
+};
+
+const struct shape *get_shapes(void)
 {
-    return &land[0];
+    return &shapes[0];
 }
 
 #define FEED_URL(suffix) \

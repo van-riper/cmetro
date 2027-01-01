@@ -64,10 +64,11 @@ static void draw_map(struct grid *grid, const struct lights *lights,
     const struct service *services = get_services();
 
     grid_fill(grid, theme->water);
-    const struct area *land = get_land();
+    const struct shape *shapes = get_shapes();
 
-    for (int i = 0; i < AREA_COUNT; i++) {
-        draw_area(grid, &land[i], theme->land);
+    for (int i = 0; i < SHAPE_COUNT; i++) {
+        draw_shape(grid, &shapes[i],
+            shapes[i].is_border ? theme->border : theme->land);
     }
 
     for (int i = 0; i < SERVICE_COUNT; i++) {

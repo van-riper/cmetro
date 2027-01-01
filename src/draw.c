@@ -77,14 +77,6 @@ static int grid_index(const struct grid *grid, int x, int y)
     return x + (y * grid->width);
 }
 
-static bool grid_contains(const struct grid *grid, int x, int y)
-{
-    int column = x + grid->shift_x;
-    int row = y + grid->shift_y;
-    return column >= 0 && column < grid->width && row >= 0
-           && row < grid->height;
-}
-
 void grid_set(struct grid *grid, int x, int y, struct color color)
 {
     int index = grid_index(grid, x + grid->shift_x, y + grid->shift_y);
@@ -133,12 +125,41 @@ void grid_destroy(struct grid *grid)
     free(grid);
 }
 
-void draw_area(struct grid *grid, const struct area *area, struct color color)
+// Looks left from the middle of the pixel and counts the edges on the way. An
+// odd count means the pixel is inside
+static bool shape_contains(const struct shape *shape, int x, int y)
 {
-    for (int y = area->y; y < area->y + area->height; y++) {
-        for (int x = area->x; x < area->x + area->width; x++) {
-            // An area can reach past the edge, and grid_set would stop there
-            if (grid_contains(grid, x, y)) {
+    // Doubled, so the middle of a pixel is a whole number
+    int middle_x = 2 * x + 1;
+    int middle_y = 2 * y + 1;
+    bool is_inside = false;
+
+    for (size_t i = 0; i < shape->point_count; i++) {
+        struct point from = shape->points[i];
+        struct point to = shape->points[(i + 1) % shape->point_count];
+
+        if ((2 * from.y > middle_y) == (2 * to.y > middle_y)) {
+            continue; // The edge is entirely above or below the pixel
+        }
+        int edge_x = 2 * from.x
+                     + (middle_y - 2 * from.y) * (to.x - from.x)
+                           / (to.y - from.y);
+        if (edge_x <= middle_x) {
+            is_inside = !is_inside;
+        }
+    }
+    return is_inside;
+}
+
+void draw_shape(struct grid *grid, const struct shape *shape,
+    struct color color)
+{
+    for (int row = 0; row < grid->height; row++) {
+        for (int column = 0; column < grid->width; column++) {
+            int x = column - grid->shift_x;
+            int y = row - grid->shift_y;
+
+            if (shape_contains(shape, x, y)) {
                 grid_set(grid, x, y, color);
             }
         }

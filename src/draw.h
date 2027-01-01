@@ -33,8 +33,9 @@ void grid_print(const struct grid *grid);
 
 void grid_destroy(struct grid *grid);
 
-// Skips any part of AREA that is outside the grid
-void draw_area(struct grid *grid, const struct area *area, struct color color);
+// Skips any part of SHAPE that is outside the grid
+void draw_shape(struct grid *grid, const struct shape *shape,
+    struct color color);
 
 void draw_service(struct grid *grid, const struct service *service,
     const bool *lights, const struct theme *theme);
