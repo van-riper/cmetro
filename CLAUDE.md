@@ -62,7 +62,7 @@ Brooklyn sit below Manhattan. The tables store positions as they appear on
 screen. Half-block characters give two square pixels per cell.
 
 The minimum terminal size comes from the lowest and highest station positions.
-It is 167 columns by 51 rows for now. In a larger terminal, the map is centered.
+It is 164 columns by 50 rows for now. In a larger terminal, the map is centered.
 
 ## Technical decisions
 
